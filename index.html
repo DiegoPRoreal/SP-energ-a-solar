@@ -1208,6 +1208,24 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
 .ct-ficha-btn { border: 1px solid rgba(12, 29, 58, .3); background: #fff; color: var(--azul-noche); }
 .ct-elegir { border: 0; background: var(--degradado-dorado); color: var(--azul-noche); }
 .ct-card.elegido .ct-elegir { background: var(--azul-noche); color: var(--hueso); }
+/* Grupos de compatibilidad (panel → inversores, inversor → baterías) */
+.ct-grupo { grid-column: 1 / -1; display: grid; gap: 12px; }
+.ct-grupo-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.ct-grupo-cab b { display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--fuente-texto); letter-spacing: .14em; text-transform: uppercase; }
+.ct-grupo-cab small { font-size: 13px; color: var(--gris-apoyo); }
+.ct-grupo.compat { padding: 16px; border: 1px solid var(--dorado); border-radius: 18px; background: rgba(216, 175, 62, .07); box-shadow: 0 0 0 1px rgba(216, 175, 62, .25), 0 0 34px -8px rgba(216, 175, 62, .65); animation: ct-brillo 3.2s ease-in-out infinite; }
+.ct-grupo.compat .ct-grupo-cab b { padding: 4px 10px; border-radius: 999px; background: var(--degradado-dorado); color: var(--azul-noche); }
+.ct-grupo.compat .ct-card { border-color: rgba(216, 175, 62, .55); }
+.ct-grupo.nocompat .ct-grupo-cab b, .ct-grupo.sindatos .ct-grupo-cab b { color: var(--gris-apoyo); }
+.ct-grupo.nocompat { margin-top: 8px; }
+.ct-grupo.sindatos { margin-top: 8px; }
+.ct-card.bloqueado { opacity: .62; }
+.ct-card.bloqueado .ct-img { filter: grayscale(.6); }
+.ct-card.bloqueado:hover { box-shadow: none; }
+.ct-elegir:disabled { background: var(--hueso); color: var(--gris-apoyo); border: 1px dashed rgba(91, 107, 133, .5); cursor: not-allowed; }
+.ct-motivo { margin: 2px 0 0; font-size: 12.5px; line-height: 1.4; font-weight: 600; color: var(--azul-noche); }
+@keyframes ct-brillo { 0%, 100% { box-shadow: 0 0 0 1px rgba(216, 175, 62, .25), 0 0 26px -10px rgba(216, 175, 62, .55); } 50% { box-shadow: 0 0 0 1px rgba(216, 175, 62, .45), 0 0 40px -6px rgba(216, 175, 62, .8); } }
+@media (prefers-reduced-motion: reduce) { .ct-grupo.compat { animation: none; } }
 .ct-ficha { border-top: 1px solid var(--filete-claro); padding: 12px 16px 16px; font-size: 13.5px; background: #FBF9F4; }
 .ct-ficha dl { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 5px 12px; margin: 0; font-size: 13px; }
 .ct-ficha dt { color: var(--gris-apoyo); }
@@ -4738,6 +4756,58 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
 
   /* ---------- Revisiones rápidas (la validación completa va en el reporte) ---------- */
   function limiteV(inv) { return inv.e.vdcMax || inv.e.mpptMax; }
+
+  /* ---------- Compatibilidad (mismos supuestos que el cálculo del reporte) ----------
+     Devuelve { ok: true | false | null, motivo }. null = SYSCOM no publica el dato
+     necesario y no se puede verificar. */
+  var SUPE = { tmin: 0, tcel: 70, coefDef: -0.30 }; // °C, °C, %/°C
+  function compatInversor(I, P) {
+    var e = A.estado();
+    if (e.baterias && !I.baterias) return { ok: false, motivo: "No admite baterías y el cliente pidió respaldo." };
+    if (P.e.voc == null || P.e.vmp == null) return { ok: null, motivo: "El panel elegido no publica su Voc o su Vmp: no se puede verificar." };
+    var coef = P.e.coefVoc != null ? P.e.coefVoc : SUPE.coefDef;
+    var vocFrio = P.e.voc * (1 + coef / 100 * (SUPE.tmin - 25)), vmpCal = P.e.vmp * (1 + coef / 100 * (SUPE.tcel - 25));
+    var vlim = limiteV(I), nsMax = Math.floor(vlim / vocFrio), nsMin = Math.max(1, Math.ceil(I.e.mpptMin / vmpCal));
+    if (nsMin > nsMax) return { ok: false, motivo: "Su ventana MPPT (" + n(I.e.mpptMin) + "–" + n(vlim) + " V) no admite este panel: harían falta " + nsMin + " en serie para arrancar en calor, pero más de " + nsMax + " rebasan el límite en frío." };
+    if (I.e.iscMppt != null && P.e.isc > I.e.iscMppt) return { ok: false, motivo: "La Isc del panel (" + n(P.e.isc) + " A) supera sus " + n(I.e.iscMppt) + " A por MPPT." };
+    if (nsMin * P.e.pmax > I.e.pfvMax) return { ok: false, motivo: "Ni la cadena mínima (" + nsMin + " módulos) cabe en su potencia FV máxima de " + n(I.e.pfvMax) + " W." };
+    var nota = "Admite de " + nsMin + " a " + nsMax + " módulos en serie.";
+    if (I.e.iscMppt == null) nota += " No publica su corriente por MPPT: confirmar con el fabricante.";
+    return { ok: true, motivo: nota };
+  }
+  function compatBateria(B, I) {
+    if (!I.baterias || !I.e.vbat) return { ok: false, motivo: "El inversor elegido es de interconexión y no puede cargar baterías." };
+    // Clase de voltaje: una batería de 51.2 V nominales pertenece a la clase de 48 V.
+    if (B.e.vnom < I.e.vbat * 0.9 || B.e.vnom > I.e.vbat * 1.2) return { ok: false, motivo: "Batería de " + n(B.e.vnom) + " V; el inversor trabaja con " + I.e.vbat + " V." };
+    return { ok: true, motivo: "Clase de " + I.e.vbat + " V, igual que el inversor. Confirmar la comunicación del BMS con el fabricante." };
+  }
+  // Para la pestaña actual: referencia contra la que se compara (o null si no aplica)
+  function referencia(c) {
+    var s = S();
+    if (c === "inversor" && s.panel) return porId(s.panel);
+    if (c === "bateria" && s.inversor && !s.yaInversor) return porId(s.inversor);
+    return null;
+  }
+  function compat(p) {
+    var ref = referencia(p.cat);
+    if (!ref) return null;
+    return p.cat === "inversor" ? compatInversor(p, ref) : p.cat === "bateria" ? compatBateria(p, ref) : null;
+  }
+  // Si el equipo que se elige deja fuera lo que ya estaba elegido después, se quita y se avisa.
+  var quitado = "";
+  function revisarCadena() {
+    var s = S(), r;
+    quitado = "";
+    if (s.panel && s.inversor) {
+      r = compatInversor(porId(s.inversor), porId(s.panel));
+      if (r.ok === false) { quitado = "Se quitó el inversor " + s.inversor + " porque no es compatible con el panel elegido. "; s.inversor = null; }
+    }
+    if (s.inversor && s.bateria) {
+      r = compatBateria(porId(s.bateria), porId(s.inversor));
+      if (r.ok === false) { quitado += "Se quitó la batería " + s.bateria + " porque no es compatible con el inversor elegido."; s.bateria = null; }
+    }
+  }
+
   function avisos(p) {
     var e = A.estado(), s = S(), r = A.calculo(), out = [];
     var inv = s.inversor ? porId(s.inversor) : null, pan = s.panel ? porId(s.panel) : null;
@@ -4755,17 +4825,11 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
         if (inv.e.iscMppt != null && p.e.isc > inv.e.iscMppt) out.push(["mal", "Su Isc (" + n(p.e.isc) + " A) supera los " + n(inv.e.iscMppt) + " A por MPPT del inversor elegido."]);
       }
     } else if (p.cat === "inversor") {
-      if (e.baterias && !p.baterias) out.push(["mal", "No admite baterías y el cliente pidió respaldo."]);
+      if (e.baterias && !p.baterias && !pan) out.push(["mal", "No admite baterías y el cliente pidió respaldo."]);
       if (!e.baterias && p.baterias) out.push(["", "Pensado para sistemas con baterías; el cliente no pidió respaldo."]);
       if (r.kW > 0 && p.e.pac < r.kW * 1000) out.push(["mal", "Entrega " + fmt(p.e.pac / 1000, 1) + " kW; los aparatos suman " + fmt(r.kW, 2) + " kW si funcionan todos a la vez."]);
       if (p.e.vac === 120) out.push(["", "Salida de 120 Vca."]);
-      if (pan) {
-        if (pan.e.voc > limiteV(p)) out.push(["mal", "El panel elegido (Voc " + n(pan.e.voc) + " V) supera su límite de " + n(limiteV(p)) + " V."]);
-        if (p.e.iscMppt != null && pan.e.isc > p.e.iscMppt) out.push(["mal", "El Isc del panel elegido (" + n(pan.e.isc) + " A) supera sus " + n(p.e.iscMppt) + " A por MPPT."]);
-      }
     } else {
-      if (inv && !inv.baterias) out.push(["mal", "El inversor elegido es de interconexión y no admite baterías."]);
-      if (inv && inv.baterias) out.push(["", "51.2 V nominales, la clase de 48 V del inversor elegido. Confirmar la comunicación del BMS con el fabricante."]);
       if (p.e.dod == null) out.push(["", "Sin profundidad de descarga publicada: se usará el valor general del cotizador."]);
     }
     return out;
@@ -4850,8 +4914,8 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     eleccion();
   }
   function tarjeta(p) {
-    var s = S(), elegido = s[p.cat] === p.id;
-    var c = el("article", "ct-card" + (elegido ? " elegido" : "")); c.dataset.id = p.id;
+    var s = S(), elegido = s[p.cat] === p.id, cp = compat(p), bloqueado = !!(cp && cp.ok === false && !elegido);
+    var c = el("article", "ct-card" + (elegido ? " elegido" : "") + (bloqueado ? " bloqueado" : "")); c.dataset.id = p.id;
     var img = el("div", "ct-img"); img.innerHTML = ICO[p.cat];
     img.appendChild(el("span", "ct-w", p.cat === "panel" ? n(p.e.pmax) + " W" : p.cat === "inversor" ? fmt(p.e.pac / 1000, 1) + " kW" : n(p.e.kwh) + " kWh"));
     if (p.cat === "inversor") img.appendChild(el("span", "ct-sello", p.baterias ? "Con baterías · 48 V" : "Interconexión"));
@@ -4863,18 +4927,21 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     var ul = el("ul", "ct-specs"); specs(p).forEach(function (t) { ul.appendChild(el("li", null, t)); }); b.appendChild(ul);
     b.appendChild(bloquePrecio(p));
     var av = avisos(p);
+    if (cp) { if (cp.ok === false) b.appendChild(el("p", "ct-motivo", "No compatible: " + cp.motivo)); else av.unshift([cp.ok ? "" : "mal", cp.motivo]); }
     if (av.length) { var ua = el("ul", "ct-avisos"); av.forEach(function (x) { ua.appendChild(el("li", x[0], x[1])); }); b.appendChild(ua); }
     c.appendChild(b);
     var acc = el("div", "ct-acc");
     var bf = el("button", "ct-ficha-btn", abiertas[p.id] ? "Ocultar ficha" : "Ficha técnica"); bf.type = "button"; bf.setAttribute("aria-expanded", abiertas[p.id] ? "true" : "false");
-    var be = el("button", "ct-elegir", elegido ? "✓ Elegido" : "Elegir"); be.type = "button"; be.setAttribute("aria-pressed", elegido ? "true" : "false");
-    be.setAttribute("aria-label", (elegido ? "Quitar " : "Elegir ") + p.modelo);
+    var be = el("button", "ct-elegir", elegido ? "✓ Elegido" : bloqueado ? "No compatible" : "Elegir"); be.type = "button"; be.setAttribute("aria-pressed", elegido ? "true" : "false");
+    be.setAttribute("aria-label", (elegido ? "Quitar " : bloqueado ? "No se puede elegir " : "Elegir ") + p.modelo);
+    if (bloqueado) be.disabled = true;
     acc.appendChild(bf); acc.appendChild(be); c.appendChild(acc);
     if (abiertas[p.id]) c.appendChild(ficha(p));
     bf.addEventListener("click", function () { abiertas[p.id] = !abiertas[p.id]; pintar(p.id, ".ct-ficha-btn"); });
     be.addEventListener("click", function () {
       var s2 = S(); s2[p.cat] = s2[p.cat] === p.id ? null : p.id;
       if (p.cat === "inversor" && s2.inversor) s2.yaInversor = false;
+      revisarCadena();
       A.guardar(); pintar(p.id, ".ct-elegir");
     });
     return c;
@@ -4898,6 +4965,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     // Pendientes y botón
     var pen = $("ct-pendientes"), bloquea = false; pen.textContent = "";
     function linea(t, rec) { pen.appendChild(el("p", rec ? "rec" : null, t)); }
+    if (quitado) linea(quitado, true);
     if (!s.panel) { linea("Elige un panel para continuar."); bloquea = true; }
     if (e.baterias && !s.bateria) { linea("El cliente pidió baterías: elige una batería para continuar."); bloquea = true; }
     if (!s.inversor && !s.yaInversor) linea("Recordatorio: no has seleccionado un inversor. Si el cliente ya tiene uno, márcalo arriba; si no, elige uno para validar la compatibilidad eléctrica.", true);
@@ -4918,10 +4986,28 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     var l = ordenar(lista(cat).filter(pasa)), tot = lista(cat).length;
     grid.textContent = "";
     if (!l.length) { var v = el("p", "ct-vacio", "Ningún producto cumple los filtros. "); var bl = el("button", "ct-enlace", "Quitar filtros"); bl.type = "button"; bl.addEventListener("click", limpiar); v.appendChild(bl); grid.appendChild(v); }
-    l.forEach(function (p) { grid.appendChild(tarjeta(p)); });
+    var ref = referencia(cat);
+    if (!ref || !l.length) l.forEach(function (p) { grid.appendChild(tarjeta(p)); });
+    else {
+      // Compatibles arriba (con brillo dorado), luego los que no se pueden verificar y al final los no compatibles
+      var g = { si: [], nd: [], no: [] };
+      l.forEach(function (p) { var r = compat(p); g[r.ok === true ? "si" : r.ok === null ? "nd" : "no"].push(p); });
+      var quien = (cat === "inversor" ? "el panel " : "el inversor ") + ref.modelo;
+      [["si", "compat", "Compatibles", g.si.length ? g.si.length + " con " + quien : "Ninguno es compatible con " + quien + ". Elige otro " + (cat === "inversor" ? "panel." : "inversor.")],
+       ["nd", "sindatos", "Sin datos para verificar", "Elígelos solo después de confirmar la ficha con el fabricante."],
+       ["no", "nocompat", "No compatibles", "No se pueden elegir con " + quien + "."]].forEach(function (x) {
+        if (!g[x[0]].length && x[0] !== "si") return;
+        var sec = el("section", "ct-grupo " + x[1]), cab = el("div", "ct-grupo-cab");
+        sec.setAttribute("aria-label", x[2]);
+        cab.appendChild(el("b", null, (x[0] === "si" ? "✓ " : "") + x[2])); cab.appendChild(el("small", null, x[3])); sec.appendChild(cab);
+        if (g[x[0]].length) { var sg = el("div", "ct-grid"); g[x[0]].forEach(function (p) { sg.appendChild(tarjeta(p)); }); sec.appendChild(sg); }
+        grid.appendChild(sec);
+      });
+    }
     $("ct-cuenta").textContent = l.length === tot ? tot + " productos" : l.length + " de " + tot + " productos";
     var k = activos(F[cat]), nb = $("ct-nfiltros"); nb.hidden = !k; nb.textContent = k;
-    $("ct-aviso-cat").textContent = cat === "inversor" ? (e.baterias ? "El cliente pidió baterías: solo los inversores híbridos o aislados de 48 V pueden cargarlas." : "El cliente no pidió baterías: un inversor de interconexión es suficiente.") : cat === "bateria" ? "Autonomía pedida: " + fmt(num(e.autonomia), 1) + " h. El número de baterías se calcula en el reporte." : "";
+    var sR = S();
+    $("ct-aviso-cat").textContent = cat === "inversor" ? (e.baterias ? "El cliente pidió baterías: solo los inversores híbridos o aislados de 48 V pueden cargarlas." : "El cliente no pidió baterías: un inversor de interconexión es suficiente.") + (sR.panel ? "" : " Elige primero un panel para ver cuáles son compatibles.") : cat === "bateria" ? "Autonomía pedida: " + fmt(num(e.autonomia), 1) + " h. El número de baterías se calcula en el reporte." + (sR.inversor ? "" : sR.yaInversor ? " El cliente ya tiene inversor: confirma que la batería sea compatible con ese equipo." : " Elige primero un inversor para ver cuáles son compatibles.") : "";
     eleccion();
     if (enfocarId) { var b = grid.querySelector('[data-id="' + CSS.escape(enfocarId) + '"] ' + selector); if (b) b.focus({ preventScroll: true }); }
   }
@@ -4994,7 +5080,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
 
   window.AlbaCat = {
     mostrar: function () { $("ct-cliente").textContent = A.tipoNombre(); pintar(); $("ct-titulo").focus({ preventScroll: true }); },
-    producto: porId, precio: precio, seleccion: function () { return S(); }
+    producto: porId, precio: precio, seleccion: function () { return S(); }, supuestos: SUPE
   };
 })();
 </script>
@@ -5239,7 +5325,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
 (function () {
   "use strict";
   var A = window.AlbaCot;
-  if (!A || !document.getElementById("cz-p5")) return;
+  if (!A || !window.AlbaCat || !document.getElementById("cz-p5")) return;
   function $(id) { return document.getElementById(id); }
   var fmt = A.fmt, num = A.num, reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function f0(x) { return fmt(x, 0); } function f1(x) { return fmt(x, 1); } function f2(x) { return fmt(x, 2); }
@@ -5250,9 +5336,10 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   var SUP = {
     pr: 0.80,         // rendimiento global del sistema (pérdidas por temperatura, cableado, inversor, suciedad)
     dias: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
-    tmin: 0,          // temperatura mínima de diseño de la celda, °C (para el Voc en frío)
-    tcel: 70,         // temperatura de celda en operación caliente, °C (para el Vmp en calor)
-    coefDef: -0.30,   // %/°C, si SYSCOM no publica el coeficiente de Voc del módulo
+    tmin: window.AlbaCat.supuestos.tmin,       // temperatura mínima de diseño de la celda, °C (para el Voc en frío)
+    tcel: window.AlbaCat.supuestos.tcel,       // temperatura de celda en operación caliente, °C (para el Vmp en calor)
+    coefDef: window.AlbaCat.supuestos.coefDef, // %/°C, si SYSCOM no publica el coeficiente de Voc del módulo
+    // (los tres se definen una sola vez en el catálogo, para que el filtro de compatibilidad y el reporte coincidan)
     factorArea: 1.25, // área extra para pasillos, separaciones y mantenimiento
     dodDef: 80,       // %, si SYSCOM no publica la profundidad de descarga
     etaBat: 0.90,     // eficiencia del ciclo batería-inversor
@@ -5567,8 +5654,38 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     if (np > 4) { c.font = FX(17); c.fillStyle = GR; c.fillText("… y " + (np - 4) + " cadenas más iguales.", M, h.y - 10); }
   }
 
+  /* Explicación de la conexión serie / paralelo, con los números de cada caso */
+  function porQue(R) {
+    var P = R.P, I = R.I, c = R.cfg, out = [];
+    if (!c.ok || !I) {
+      out.push({ t: "No se pudo decidir la conexión", p: [(c.motivo || "Faltan datos del inversor o del módulo.") + " Con la ficha completa del inversor se aplica el mismo razonamiento: primero se calcula cuántos módulos caben en serie y después cuántas cadenas en paralelo."] });
+      return out;
+    }
+    var ns = c.ns, np = c.np, nm = I.e.nMppt || 1, cpm = R.cadPorMppt || Math.ceil(np / nm);
+    var menos = R.nsMin - 1, mas = R.nsMax + 1;
+    out.push({ t: "1. Mínimo de módulos en serie: " + R.nsMin, p: [
+      "El inversor solo trabaja si el voltaje de la cadena está dentro de su ventana MPPT (" + f0(I.e.mpptMin) + "–" + f0(I.e.mpptMax) + " V). Con calor el voltaje baja, así que se revisa el peor caso: Vmp a " + SUP.tcel + " °C = " + f2(R.vmpCal) + " V por módulo.",
+      (menos >= 1 ? menos + (menos > 1 ? " módulos darían " : " módulo daría ") + f1(menos * R.vmpCal) + " V, menos de " + f0(I.e.mpptMin) + " V: el inversor no arrancaría en los días calurosos. " : "") + R.nsMin + " módulo" + (R.nsMin > 1 ? "s" : "") + " dan " + f1(R.nsMin * R.vmpCal) + " V y ya cumplen."] });
+    out.push({ t: "2. Máximo de módulos en serie: " + R.nsMax, p: [
+      "Con frío el voltaje sube. Se revisa el Voc a " + SUP.tmin + " °C = " + f2(R.vocFrio) + " V por módulo contra el límite de " + f0(R.vlim) + " V del inversor" + (I.e.vdcMax ? "." : " (tope de la ventana MPPT, porque no publica el voltaje máximo de entrada CD)."),
+      R.nsMax + " módulos dan " + f1(R.nsMax * R.vocFrio) + " V; con " + mas + " serían " + f1(mas * R.vocFrio) + " V y se rebasaría el límite, lo que puede dañar el inversor."] });
+    var p3 = [];
+    if (np === 1) {
+      p3.push((R.nNec > 1 ? "Se necesitan " + R.nNec + " módulos" : "Se necesita 1 módulo") + (ns > R.nNec ? ", pero una cadena válida necesita al menos " + R.nsMin + ", así que se usan " + ns : "") + ". Como " + ns + " está entre " + R.nsMin + " y " + R.nsMax + ", caben todos en una sola cadena: van en serie.");
+      var vPar = P.e.vmp, iPar = ns * P.e.isc;
+      if (ns > 1) p3.push("¿Por qué no en paralelo? Con los " + ns + " módulos en paralelo el voltaje sería el de uno solo (unos " + f1(vPar) + " V), " + (vPar < I.e.mpptMin ? "por debajo de los " + f0(I.e.mpptMin) + " V que necesita el inversor para encender" : "muy abajo del punto de trabajo del inversor") + ", y la corriente se multiplicaría a " + f1(iPar) + " A" + (I.e.iscMppt != null && iPar > I.e.iscMppt ? ", más que los " + f0(I.e.iscMppt) + " A que admite por MPPT" : "") + ".");
+    } else {
+      p3.push("Se necesitan " + R.nNec + " módulos y una sola cadena admite como máximo " + R.nsMax + ". Por eso se forman " + np + " cadenas iguales de " + ns + " módulos en serie y se conectan en paralelo" + (nm > 1 ? ", repartidas en " + Math.min(np, nm) + " entradas MPPT" : "") + ".");
+      p3.push("Las cadenas en paralelo deben tener el mismo número de módulos: así tienen el mismo voltaje y ninguna le regresa corriente a otra. Corriente de cortocircuito por MPPT: " + cpm + " × " + f2(P.e.isc) + " A = " + f2(cpm * P.e.isc) + " A" + (I.e.iscMppt != null ? " (límite " + f0(I.e.iscMppt) + " A)." : " (límite no publicado)."));
+    }
+    out.push({ t: "3. La decisión: " + (np === 1 ? "una cadena en serie" : np + " cadenas en paralelo"), p: p3 });
+    out.push({ t: "Por qué conviene la serie cuando es posible", p: [
+      "A la misma potencia, más voltaje significa menos corriente. Las pérdidas en el cable crecen con el cuadrado de la corriente (P = I²R), así que la serie pierde menos energía y permite cable más delgado.",
+      "El paralelo se usa cuando hay más módulos de los que caben en una cadena, cuando el inversor tiene varias entradas MPPT por llenar, o cuando hay techos con orientaciones o sombras distintas, para que una zona sombreada no frene a todo el arreglo."] });
+    return out;
+  }
   function construir(R, fecha, folio) {
-    var e = R.e, P = R.P, I = R.I, B = R.B, Z = R.Z, hojas = [], TOT = 8, zona = window.AlbaZona ? window.AlbaZona.nombre(e.zona) : e.zona, tipo = A.tipoNombre();
+    var e = R.e, P = R.P, I = R.I, B = R.B, Z = R.Z, hojas = [], TOT = 9, zona = window.AlbaZona ? window.AlbaZona.nombre(e.zona) : e.zona, tipo = A.tipoNombre();
     // ---------- 1. Portada ----------
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H; var c = cv.getContext("2d");
     c.fillStyle = AZ; c.fillRect(0, 0, W, H);
@@ -5645,8 +5762,18 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     if (!valFv.length) texto(h, "No se pudo validar la compatibilidad eléctrica: " + (R.cfg.motivo ? R.cfg.motivo.charAt(0).toLowerCase() + R.cfg.motivo.slice(1) : "faltan datos del inversor o del módulo.") + " Para validarla se necesita un inversor del catálogo y el Voc, Vmp e Isc del módulo.", { t: 19, lh: 30 });
     hojas.push(h.cv);
 
-    // ---------- 5. Validación física y colocación ----------
-    h = nueva("Validación física y colocación", 5, TOT);
+    // ---------- 5. Por qué esta conexión (serie o paralelo) ----------
+    h = nueva("¿Por qué esta conexión?", 5, TOT);
+    texto(h, "La regla: en serie se suman los voltajes de los módulos y la corriente se queda igual; en paralelo se suman las corrientes y el voltaje se queda igual. La elección no es de gusto: la deciden los límites del inversor.", { t: 20, lh: 31, antes: 10 });
+    porQue(R).forEach(function (b) {
+      sub(h, b.t);
+      b.p.forEach(function (t, i) { texto(h, t, { t: 19, lh: 29, antes: i ? 18 : 26 }); });
+    });
+    texto(h, "Temperaturas de diseño: " + SUP.tmin + " °C para el voltaje en frío y " + SUP.tcel + " °C de celda para el voltaje en calor (supuestos del cotizador).", { t: 16, color: GR, lh: 26, antes: 28 });
+    hojas.push(h.cv);
+
+    // ---------- 6. Validación física y colocación ----------
+    h = nueva("Validación física y colocación", 6, TOT);
     tabla(h, [{ t: "Concepto", w: 4 }, { t: "Valor", w: 2, al: "r" }], [
       { v: ["Área de cada módulo (" + f0(P.m.largo) + " × " + f0(P.m.ancho) + " mm)", f2(R.aMod) + " m²"] },
       { v: ["Área por módulo con pasillos y separaciones (× " + f2(SUP.factorArea) + ", supuesto)", f2(R.aReqMod) + " m²"] },
@@ -5673,8 +5800,8 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     }
     hojas.push(h.cv);
 
-    // ---------- 6. Generación vs consumo ----------
-    h = nueva("Generación frente a consumo", 6, TOT);
+    // ---------- 7. Generación vs consumo ----------
+    h = nueva("Generación frente a consumo", 7, TOT);
     texto(h, "Energía mensual estimada: generación = kWp × HSP del mes × días × " + f2(SUP.pr) + " (rendimiento del sistema). HSP de NASA POWER para " + zona + ".", { t: 18, lh: 28, color: GR });
     barras(h, MESES, [{ n: "Consumo (kWh)", d: R.cons, color: GR }, { n: "Generación estimada (kWh)", d: R.gen, color: ORO }], { eje: "kWh por mes", alto: 400 });
     tabla(h, [{ t: "Mes", w: 1 }, { t: "HSP", w: 1, al: "r" }, { t: "Consumo", w: 1.6, al: "r" }, { t: "Generación", w: 1.6, al: "r" }, { t: "Cobertura", w: 1.3, al: "r" }],
@@ -5682,8 +5809,8 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
         .concat([{ neg: true, v: ["Año", f2(Z.anual), f0(R.consAnual) + " kWh", f0(R.genAnual) + " kWh", f0(R.cobertura * 100) + " %"] }]), { tl: 16, fila: 34 });
     hojas.push(h.cv);
 
-    // ---------- 7. Presupuesto y evaluación económica ----------
-    h = nueva("Presupuesto y evaluación económica", 7, TOT);
+    // ---------- 8. Presupuesto y evaluación económica ----------
+    h = nueva("Presupuesto y evaluación económica", 8, TOT);
     tabla(h, [{ t: "Concepto", w: 2 }, { t: "Modelo", w: 2.4 }, { t: "Cant.", w: .8, al: "r" }, { t: "Precio unitario", w: 1.8, al: "r" }, { t: "Importe", w: 1.8, al: "r" }],
       R.items.map(function (it) { return { v: [it.concepto, it.modelo, String(it.cant), it.unit == null ? "Pendiente" : mxn(it.unit), it.unit == null ? "Pendiente" : mxn(it.unit * it.cant)] }; })
         .concat([{ v: ["Subtotal sin IVA", "", "", "", mxn(R.subtotal)] }, { v: ["IVA (16 %)", "", "", "", mxn(R.ivaMonto)] }, { neg: true, v: ["Inversión total en equipos", "", "", "", mxn(R.total)] }]), { tl: 17 });
@@ -5701,8 +5828,8 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     }
     hojas.push(h.cv);
 
-    // ---------- 8. Supuestos, limitaciones y avisos legales ----------
-    h = nueva("Supuestos, limitaciones y avisos", 8, TOT);
+    // ---------- 9. Supuestos, limitaciones y avisos legales ----------
+    h = nueva("Supuestos, limitaciones y avisos", 9, TOT);
     sub(h, "Supuestos del cálculo");
     ["Rendimiento global del sistema de " + f0(SUP.pr * 100) + " % (pérdidas por temperatura, cableado, inversor y suciedad).",
       "Mes de 30 días para el consumo mensual del resumen; días reales de cada mes para la comparación mensual.",
@@ -5865,8 +5992,19 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
       c.restore();
       // base (al final, para que quede delante del cristal y el nombre se lea completo)
       var tw = Math.sqrt(1 - Math.pow((by - cy) / R, 2)) * R + R * .14, bw2 = tw + R * .16; // medio ancho arriba y abajo
-      c.fillStyle = "#0A1830"; c.beginPath(); c.moveTo(cx - tw, by); c.lineTo(cx + tw, by); c.lineTo(cx + bw2, by + bh); c.lineTo(cx - bw2, by + bh); c.closePath(); c.fill();
+      function trapecio(i) { c.beginPath(); c.moveTo(cx - tw + i, by + i); c.lineTo(cx + tw - i, by + i); c.lineTo(cx + bw2 - i * 1.2, by + bh - i); c.lineTo(cx - bw2 + i * 1.2, by + bh - i); c.closePath(); }
+      // sombra suave sobre la que descansa la base
+      var gs = c.createRadialGradient(cx, by + bh + 2, 0, cx, by + bh + 2, bw2 * 1.15); gs.addColorStop(0, "rgba(0,0,0,.45)"); gs.addColorStop(1, "rgba(0,0,0,0)");
+      c.save(); c.translate(cx, by + bh + 2); c.scale(1, .14); c.translate(-cx, -(by + bh + 2)); c.fillStyle = gs; c.beginPath(); c.arc(cx, by + bh + 2, bw2 * 1.15, 0, Math.PI * 2); c.fill(); c.restore();
+      // cuerpo: más claro que el fondo, con volumen de arriba hacia abajo y bordes laterales sombreados
+      var gv = c.createLinearGradient(0, by, 0, by + bh); gv.addColorStop(0, "#1E3760"); gv.addColorStop(.55, "#132A4C"); gv.addColorStop(1, "#0A1830");
+      trapecio(0); c.fillStyle = gv; c.fill();
+      var gl = c.createLinearGradient(cx - bw2, 0, cx + bw2, 0); gl.addColorStop(0, "rgba(0,0,0,.35)"); gl.addColorStop(.14, "rgba(0,0,0,0)"); gl.addColorStop(.86, "rgba(0,0,0,0)"); gl.addColorStop(1, "rgba(0,0,0,.35)");
+      c.fillStyle = gl; c.fill();
+      // contorno dorado completo (costados incluidos) y filete interior fino
       var gb = c.createLinearGradient(cx - bw2, 0, cx + bw2, 0); gb.addColorStop(0, "#E8C763"); gb.addColorStop(.5, ORO); gb.addColorStop(1, ORO_P);
+      c.lineJoin = "round"; c.lineWidth = 1.6; c.strokeStyle = gb; trapecio(0); c.stroke();
+      c.lineWidth = 1; c.strokeStyle = "rgba(216,175,62,.35)"; trapecio(Math.max(3, R * .03)); c.stroke();
       c.fillStyle = gb; c.fillRect(cx - tw, by - 2, tw * 2, 4); c.fillRect(cx - bw2, by + bh - 3, bw2 * 2, 3);
       c.font = "600 " + Math.round(R * .15) + "px \"Cormorant Garamond\", Georgia, serif"; c.fillStyle = ORO; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Alba Volt", cx, by + bh * .52); c.textAlign = "left"; c.textBaseline = "alphabetic";
     }
