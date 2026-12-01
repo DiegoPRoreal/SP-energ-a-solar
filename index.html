@@ -2431,7 +2431,7 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
 
   /* ---------- El sol: textura realista generada una sola vez ----------
      Granulación (celdas de Worley proyectadas sobre una esfera), oscurecimiento
-     hacia el limbo, fáculas, algunas manchas solares y un borde de flamas. */
+     hacia el limbo, fáculas y un borde de flamas. */
   var solSec = document.getElementById("quienes"), solFijo = solSec.querySelector(".sol-fijo");
   var solDisco = document.getElementById("sol-disco"), solTextura = document.getElementById("sol-textura"), solCorona = document.getElementById("sol-corona");
   var solTarjetas = Array.prototype.slice.call(solSec.querySelectorAll(".sol-tarjeta"));
@@ -2473,7 +2473,6 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
     var A = RAMPA[k - 1], B = RAMPA[k], m = (lt - A[0]) / (B[0] - A[0]);
     for (var ch = 0; ch < 3; ch++) LUT[li * 3 + ch] = A[ch + 1] + (B[ch + 1] - A[ch + 1]) * m;
   }
-  var MANCHAS = [[-0.62, 0.22, 0.075], [-0.5, 0.27, 0.04], [0.38, -0.3, 0.06], [0.95, 0.12, 0.05], [0.12, 0.42, 0.035], [-1.05, -0.36, 0.055]];
 
   function generarSol(cv, S, listo) {
     cv.width = cv.height = S;
@@ -2491,21 +2490,8 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
         var g = suave(0.0, 0.42, granulo(u, v));
         var meso = fbm(lon * 7, lat * 7, 21, 4);
         var lm = 1 - mu, I = 1 - 0.6 * lm - 0.18 * lm * lm;
-        var mancha = 1;
-        for (var s = 0; s < MANCHAS.length; s++) {
-          var M = MANCHAS[s], dl = (lon - M[0]) * Math.cos(lat), dd = Math.sqrt(dl * dl + (lat - M[1]) * (lat - M[1])) / M[2];
-          if (dd < 1.6) {
-            dd += (ruido(lon * 60, lat * 60, 51 + s) - 0.5) * 0.35;
-            var ang = Math.atan2(lat - M[1], dl), fil = 0.5 + 0.5 * Math.sin(ang * 26 + ruido(lon * 30, lat * 30, 77) * 6);
-            var pen = 0.5 + 0.07 * fil, f;
-            if (dd < 0.42) f = 0.16 + (pen - 0.16) * suave(0.3, 0.42, dd);
-            else if (dd < 1) f = pen;
-            else f = pen + (1 - pen) * suave(1, 1.25, dd);
-            mancha = Math.min(mancha, f);
-          }
-        }
         var fac = suave(0.56, 0.78, fbm(lon * 5 + 10, lat * 5, 31, 3)) * Math.pow(lm, 1.4) * 0.28;
-        var val = I * (0.87 + 0.15 * g) * (0.86 + 0.26 * meso) * mancha + fac;
+        var val = I * (0.87 + 0.15 * g) * (0.86 + 0.26 * meso) + fac;
         var t = clamp(val * 0.97) * 255 | 0;
         R0 = LUT[t * 3]; G0 = LUT[t * 3 + 1]; B0 = LUT[t * 3 + 2]; A0 = 255;
       }
