@@ -313,136 +313,90 @@ html.vivo .fijo {
   display: flex; align-items: center; padding-block: 76px 24px;
 }
 
-/* ---------- ¿Quiénes somos? ---------- */
-#quienes { --s: 1; --e: 1; --largo: 560vh; }
-.quienes-rejilla { display: grid; gap: 20px; align-items: center; }
-.quienes-rejilla > * { min-width: 0; }
-@media (min-width: 960px) { .quienes-rejilla { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 56px; } }
-
-.pregunta { font-size: clamp(44px, 7.4vw, 96px); line-height: 1; letter-spacing: -.01em; display: flex; flex-wrap: wrap; column-gap: .22em; }
-.pregunta .palabra { display: inline-flex; }
-.letra-q {
-  display: inline-block;
-  transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1), filter .7s ease;
-  transition-delay: calc(var(--i) * 60ms);
+/* ---------- El sol: ¿Quiénes somos? + ¿Por qué Alba Volt? ----------
+   Un sol realista (textura generada en canvas) sale desde abajo y gira con el scroll;
+   las tarjetas viajan sobre él. Sin JavaScript queda un sol fijo y las tarjetas en rejilla. */
+.sol-escena {
+  --largo: 640vh; overflow-x: hidden; overflow-x: clip; isolation: isolate;
+  --E: min(150vw, 1500px); --C: calc(var(--E) * 1.41);
+  --cx: 50%; --cy: calc(26% + var(--E) * .43);
 }
-html.vivo #quienes:not(.visto) .letra-q { opacity: 0; transform: translateY(36px) rotate(8deg); filter: blur(8px); }
-html.vivo #quienes:not(.visto) :is(.pregunta-filete, .horizonte-q) { transform: scaleX(0); }
-html.vivo #quienes:not(.visto) :is(.hechos, .pasos-q, .arco-guia, #sol-q, .sigue) { opacity: 0; }
-#quienes :is(.hechos, .pasos-q, .arco-guia, #sol-q, .sigue) { transition: opacity .8s ease 1.3s; }
-.pregunta-filete { height: 3px; border-radius: 3px; background: var(--linea-horizonte); margin-top: clamp(14px, 2vw, 24px); transform-origin: 0 50%; transition: transform 1.1s cubic-bezier(.3,.6,.2,1) .7s; max-width: 420px; }
-
-.hechos { margin: clamp(18px, 3vw, 36px) 0 0; display: grid; gap: 22px; }
-.hecho { display: grid; gap: 6px; max-width: 46ch; }
-.hecho .hecho-titulo { font-family: var(--fuente-titulos); font-size: clamp(24px, 2.8vw, 30px); font-weight: 600; line-height: 1.15; }
-.hecho p { margin: 0; color: var(--gris-apoyo); font-size: clamp(16px, 1.6vw, 18px); }
-.hecho p.hecho-titulo { color: var(--azul-noche); font-size: clamp(24px, 2.8vw, 30px); }
-.pasos-q { display: none; gap: 8px; margin-top: 22px; }
-.pasos-q i { width: 28px; height: 3px; border-radius: 3px; background: var(--filete-claro); transition: background-color .4s ease; }
-html.vivo .hechos { position: relative; display: block; min-height: clamp(170px, 24svh, 220px); }
-html.vivo .hecho { position: absolute; inset: 0 auto auto 0; opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; pointer-events: none; }
-html.vivo #quienes[data-paso="0"] .hecho:nth-child(1),
-html.vivo #quienes[data-paso="1"] .hecho:nth-child(2),
-html.vivo #quienes[data-paso="2"] .hecho:nth-child(3),
-html.vivo #quienes[data-paso="3"] .hecho:nth-child(4) { opacity: 1; transform: none; pointer-events: auto; }
-html.vivo .pasos-q { display: flex; }
-#quienes[data-paso="0"] .pasos-q i:nth-child(-n+1),
-#quienes[data-paso="1"] .pasos-q i:nth-child(-n+2),
-#quienes[data-paso="2"] .pasos-q i:nth-child(-n+3),
-#quienes[data-paso="3"] .pasos-q i:nth-child(-n+4) { background: var(--dorado-profundo); }
-
-.dia { display: block; width: 100%; height: auto; max-height: 62svh; overflow: visible; }
-html.vivo .dia { max-height: min(62svh, 520px); }
-@media (max-width: 959px) { html.vivo .dia { max-height: 36svh; } }
-.dia .arco-guia { fill: none; stroke: var(--gris-apoyo); stroke-width: 1.2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .7; }
-.dia .arco-oro { fill: none; stroke: var(--dorado); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--s)); }
-.dia .horizonte-q { stroke: url(#oro-linea); stroke-width: 3; stroke-linecap: round; transform-origin: 260px 330px; transition: transform 1.2s cubic-bezier(.3,.6,.2,1) .8s; }
-.dia .trazo { fill: none; stroke: var(--azul-noche); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--e)); opacity: clamp(0, calc(var(--e) * 30), 1); }
-.dia .relleno { fill: var(--hueso); }
-.dia .oro { stroke: var(--dorado); stroke-width: 4; }
-.dia .ventana { fill: var(--dorado); stroke: var(--azul-noche); stroke-width: 1.5; fill-opacity: 1; stroke-opacity: var(--e); transition: fill-opacity .6s ease; }
-/* Aviso para seguir bajando */
-.sigue { display: none; }
-html.vivo .sigue {
-  position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
-  display: grid; justify-items: center; gap: 6px; white-space: nowrap;
-  font-size: 12px; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; color: var(--gris-apoyo); padding-left: .24em;
+.sol-fijo { position: relative; padding-block: 0 clamp(64px, 8vw, 104px); }
+.sol-cielo { position: relative; height: clamp(240px, 42vw, 460px); overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.sol-halo, .sol-corona, .sol-disco { position: absolute; left: calc(var(--cx) - var(--E) / 2); top: calc(var(--cy) - var(--E) / 2); width: var(--E); height: var(--E); }
+.sol-halo {
+  left: calc(var(--cx) - var(--C) / 2); top: calc(var(--cy) - var(--C) / 2); width: var(--C); height: var(--C);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(235, 205, 111, .42) 30%, rgba(216, 175, 62, .16) 52%, rgba(216, 175, 62, .05) 74%, transparent);
+  animation: sol-latir 7s ease-in-out infinite;
 }
-.sigue svg { width: 18px; height: 22px; overflow: visible; animation: flotar 1.8s ease-in-out infinite; }
-.sigue path { fill: none; stroke: var(--dorado-profundo); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-html.vivo #quienes[data-paso="3"] .sigue { opacity: 0; transition-delay: 0s; }
-.dia text { font-family: var(--fuente-texto); text-anchor: middle; }
-.dia .rotulo { font-size: 15px; font-weight: 500; fill: var(--azul-noche); opacity: var(--e); }
-.dia .unidad-q { font-size: 14px; font-weight: 600; letter-spacing: .08em; fill: var(--dorado-profundo); transition: opacity .6s ease; }
-html.vivo #quienes:not([data-paso="2"]):not([data-paso="3"]) .ventana { fill-opacity: 0; }
-html.vivo #quienes:not([data-paso="3"]) .unidad-q { opacity: 0; }
-
-/* ---------- ¿Por qué Alba Volt? ---------- */
-#por-que { overflow-x: hidden; overflow-x: clip; }
-.titulo-por-que { font-size: clamp(36px, 5.4vw, 64px); margin-top: 14px; max-width: 16ch; display: flex; flex-wrap: wrap; column-gap: .24em; }
-.titulo-por-que .palabra { display: inline-block; }
-html.vivo [data-ver] .palabra { opacity: 0; transform: translateY(26px); filter: blur(6px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), filter .7s ease; transition-delay: calc(var(--i) * 70ms); }
-html.vivo [data-ver].visto .palabra { opacity: 1; transform: none; filter: none; }
-html.vivo [data-ver] .aparece { opacity: 0; transform: translateY(16px); transition: opacity .7s ease .5s, transform .7s ease .5s; }
-html.vivo [data-ver].visto .aparece { opacity: 1; transform: none; }
-.entrada-oscura { margin-top: 20px; max-width: 54ch; font-size: 18px; }
-
-.circuito { position: relative; margin-top: clamp(48px, 7vw, 88px); display: grid; gap: clamp(24px, 4vw, 44px) 0; --p: 1; }
-.pista { position: absolute; top: 0; bottom: 0; left: 19px; width: 2px; background: var(--filete-oscuro); z-index: 0; }
-.carga { position: absolute; inset: 0 0 auto 0; height: calc(var(--p) * 100%); background: linear-gradient(180deg, #8F6618, #D8AF3E 30%, #EBCD6F); box-shadow: 0 0 12px rgba(216, 175, 62, .65); }
-.chispa { display: none; position: absolute; left: 50%; top: calc(var(--p) * 100%); width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--hueso); box-shadow: 0 0 0 3px rgba(235, 205, 111, .5), 0 0 20px 7px rgba(216, 175, 62, .75); animation: titilar .22s steps(2, end) infinite alternate; }
-html.vivo .chispa { display: block; }
-html.vivo .circuito.completo .chispa { display: none; }
-@keyframes titilar { from { transform: scale(.82); } to { transform: scale(1.18); } }
-
-.ventaja, .cierre { position: relative; z-index: 1; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; }
-.nodo { justify-self: center; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; background: var(--dorado); border: 2px solid var(--dorado); box-shadow: 0 0 0 5px rgba(216, 175, 62, .16), 0 0 16px rgba(216, 175, 62, .6); transition: background-color .4s ease, box-shadow .4s ease, border-color .4s ease; }
-.tarjeta {
-  min-width: 0; display: grid; gap: 12px; align-content: start;
-  border: 1px solid rgba(216, 175, 62, .7); border-radius: var(--radio); padding: clamp(22px, 3vw, 32px);
-  background: var(--azul-noche);
-  box-shadow: 0 0 0 1px rgba(216, 175, 62, .18), 0 22px 60px -28px rgba(216, 175, 62, .55);
-  transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), border-color .7s ease, box-shadow .7s ease;
+.sol-corona { left: calc(var(--cx) - var(--C) / 2); top: calc(var(--cy) - var(--C) / 2); width: var(--C); height: var(--C); opacity: 0; transition: opacity 1.2s ease; animation: sol-girar 360s linear infinite; }
+.sol-corona.listo { opacity: .95; }
+.sol-disco { will-change: transform; }
+.sol-disco::before {
+  content: ""; position: absolute; inset: 7%; border-radius: 50%;
+  background: radial-gradient(circle, #FFF6DC 0, #F6DE93 28%, #E3B94A 56%, #C27A1C 82%, #7A3A0A 100%);
+  box-shadow: 0 0 60px 18px rgba(235, 205, 111, .45);
 }
-.tarjeta-cabeza { display: flex; align-items: center; gap: 16px; min-height: 48px; }
-.icono { width: 48px; height: 48px; flex: none; }
-.icono path { fill: none; stroke: var(--dorado); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s ease .25s; }
-.formula-mini { font-size: 24px; font-weight: 600; color: var(--dorado); letter-spacing: .03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.unidad { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--dorado); }
-.tarjeta h3 { font-size: clamp(26px, 3vw, 32px); }
-.tarjeta p { font-size: 16px; max-width: 46ch; }
-
-html.vivo .ventaja:not(.activa) .nodo, html.vivo .cierre:not(.activa) .nodo { background: var(--azul-noche); border-color: var(--filete-oscuro); box-shadow: none; }
-html.vivo .ventaja:not(.activa) .tarjeta { opacity: .2; transform: translateX(30px); border-color: var(--filete-oscuro); box-shadow: none; }
-html.vivo .ventaja:not(.activa) .icono path { stroke-dashoffset: 1; transition-delay: 0s; transition-duration: .3s; }
-
-.cierre { align-items: start; padding-top: 8px; }
-.cierre .nodo { margin-top: 12px; }
-.cierre::after { content: ""; position: absolute; left: 0; width: 40px; top: 34px; bottom: -4px; background: var(--azul-noche); }
-.cierre-contenido { display: grid; gap: 14px; justify-items: start; min-width: 0; transition: opacity .7s ease, transform .7s ease; }
-.cierre h3 { font-size: clamp(30px, 4vw, 44px); }
-.cierre p { max-width: 46ch; }
-.cierre .boton { margin-top: 8px; }
-html.vivo .cierre:not(.activa) .cierre-contenido { opacity: .2; transform: translateY(16px); }
-html.vivo .cierre.activa .boton { animation: latir-boton 2.4s ease-in-out infinite; }
-@keyframes latir-boton { 0%, 100% { box-shadow: 0 0 0 0 rgba(216, 175, 62, .0), 0 0 18px rgba(216, 175, 62, .35); } 50% { box-shadow: 0 0 0 8px rgba(216, 175, 62, .12), 0 0 34px rgba(216, 175, 62, .6); } }
-.aviso { margin-top: 20px; font-size: 14px; max-width: 70ch; }
-.aviso strong { color: var(--dorado); font-weight: 500; }
-
-@media (min-width: 900px) {
-  .pista { left: 50%; margin-left: -1px; }
-  .ventaja { grid-template-columns: minmax(0, 1fr) 88px minmax(0, 1fr); }
-  .ventaja .nodo { grid-column: 2; grid-row: 1; }
-  .ventaja .tarjeta { grid-row: 1; }
-  .ventaja:nth-of-type(odd) .tarjeta { grid-column: 1; }
-  .ventaja:nth-of-type(even) .tarjeta { grid-column: 3; }
-  html.vivo .ventaja:nth-of-type(odd):not(.activa) .tarjeta { transform: translateX(-30px); }
-  .cierre { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding-top: 0; }
-  .cierre .nodo { margin-top: 0; }
-  .cierre::after { left: 50%; margin-left: -20px; top: 16px; }
-  .cierre-contenido { justify-items: center; background: var(--azul-noche); position: relative; z-index: 1; padding-top: 22px; }
-  .cierre p, .aviso { margin-inline: auto; }
+.sol-disco canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
+.sol-disco canvas.listo { opacity: 1; }
+.sol-disco::after {
+  content: ""; position: absolute; inset: 7%; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle at 46% 42%, rgba(255, 246, 220, .22), transparent 60%);
+  animation: sol-brillo 5.5s ease-in-out infinite;
 }
+@keyframes sol-latir { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.035); opacity: 1; } }
+@keyframes sol-girar { to { transform: rotate(360deg); } }
+@keyframes sol-brillo { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+.sol-tarjetas {
+  position: relative; z-index: 2; display: grid; gap: 20px; margin-top: -48px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.sol-tarjeta {
+  box-sizing: border-box; min-width: 0; display: grid; gap: 12px; align-content: start;
+  padding: clamp(22px, 3vw, 34px); border-radius: var(--radio);
+  background: linear-gradient(160deg, rgba(12, 29, 58, .9), rgba(12, 29, 58, .82));
+  color: var(--hueso); border: 1px solid rgba(216, 175, 62, .62);
+  box-shadow: 0 0 0 1px rgba(216, 175, 62, .14), 0 30px 70px -30px rgba(0, 0, 0, .7), 0 0 70px -24px rgba(235, 205, 111, .55);
+}
+.sol-tarjeta .ceja { color: var(--dorado); }
+.sol-tarjeta h2 { font-size: clamp(38px, 5vw, 60px); line-height: 1.02; letter-spacing: -.01em; }
+.sol-tarjeta h3 { font-size: clamp(26px, 3vw, 34px); }
+.sol-tarjeta p { font-size: clamp(15px, 1.5vw, 17px); color: rgba(245, 241, 232, .88); max-width: 44ch; }
+.sol-tarjeta .filete { height: 2px; width: min(220px, 60%); border-radius: 2px; background: var(--linea-horizonte); }
+.sol-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; padding: 0; list-style: none; }
+.sol-chips li { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dorado); border: 1px solid rgba(216, 175, 62, .5); border-radius: 999px; padding: 5px 12px; }
+.sol-porque .boton { justify-self: start; margin-top: 4px; }
+.sol-porque .nota { font-size: 13px; color: rgba(245, 241, 232, .66); }
+.sol-pasos, .sol-sigue { display: none; }
+
+html.vivo .sol-fijo { display: block; padding: 0; }
+html.vivo .sol-cielo { position: absolute; inset: 0; height: auto; -webkit-mask-image: none; mask-image: none; }
+html.vivo .sol-tarjetas { position: absolute; inset: 0; display: block; margin: 0; }
+html.vivo .sol-tarjeta {
+  position: absolute; left: 0; top: 0; width: min(460px, calc(100vw - 32px));
+  will-change: transform, opacity; transform-origin: 50% 50%;
+}
+html.vivo .sol-tarjeta:not(.activa) { pointer-events: none; }
+html.vivo .sol-pasos { display: flex; position: absolute; z-index: 3; left: 50%; top: calc(80px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); gap: 8px; }
+.sol-pasos i { width: 28px; height: 3px; border-radius: 3px; background: rgba(245, 241, 232, .18); transition: background-color .4s ease; }
+.sol-escena[data-paso="0"] .sol-pasos i:nth-child(-n+1),
+.sol-escena[data-paso="1"] .sol-pasos i:nth-child(-n+2),
+.sol-escena[data-paso="2"] .sol-pasos i:nth-child(-n+3),
+.sol-escena[data-paso="3"] .sol-pasos i:nth-child(-n+4),
+.sol-escena[data-paso="4"] .sol-pasos i:nth-child(-n+5) { background: var(--dorado); }
+html.vivo .sol-sigue {
+  display: flex; align-items: center; gap: 8px; position: absolute; z-index: 3; left: 50%; transform: translateX(-50%);
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px)); white-space: nowrap;
+  font-size: 12px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--hueso);
+  background: rgba(12, 29, 58, .78); border: 1px solid rgba(216, 175, 62, .4); border-radius: 999px; padding: 8px 16px 8px 20px;
+  transition: opacity .5s ease;
+}
+.sol-sigue svg { width: 14px; height: 18px; overflow: visible; animation: flotar 1.8s ease-in-out infinite; }
+.sol-sigue path { fill: none; stroke: var(--dorado); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+html.vivo .sol-escena[data-paso="4"] .sol-sigue { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .sol-halo, .sol-corona, .sol-disco::after { animation: none; } }
 
 /* ---------- Cotizador ---------- */
 .cotizador-rejilla { display: grid; gap: clamp(20px, 4vw, 40px) 48px; align-items: center; grid-template-areas: "texto" "panel" "accion"; }
@@ -1425,146 +1379,49 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
     </a>
   </section>
 
-  <!-- ===================== ¿QUIÉNES SOMOS? ===================== -->
-  <section class="banda-clara escena-fija" id="quienes" data-paso="3" aria-labelledby="titulo-quienes">
-    <div class="fijo">
-      <div class="wrap quienes-rejilla">
-        <div>
-          <h2 class="pregunta" id="titulo-quienes">¿Quiénes somos?</h2>
-          <div class="pregunta-filete" aria-hidden="true"></div>
-          <div class="hechos">
-            <div class="hecho">
-              <p class="hecho-titulo">Una consultoría de energía solar en formación.</p>
-              <p>Dimensionamos y cotizamos sistemas fotovoltaicos a partir del consumo real de cada cliente.</p>
-            </div>
-            <div class="hecho">
-              <p class="hecho-titulo">Nuestro nombre</p>
-              <p>«Alba» es el amanecer y «volt», la unidad de tensión eléctrica. El sol que nace en nuestro logotipo une las dos ideas.</p>
-            </div>
-            <div class="hecho">
-              <p class="hecho-titulo">Lo que hacemos</p>
-              <p>Convertimos el consumo eléctrico de escuelas, hogares y negocios en una propuesta técnica y económica: qué instalar, cuánto cuesta y cuánto podría ahorrar.</p>
-            </div>
-            <div class="hecho">
-              <p class="hecho-titulo">Cómo trabajamos</p>
-              <p>Con datos verificables, unidades claras y los supuestos siempre a la vista.</p>
-            </div>
-          </div>
-          <div class="pasos-q" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        </div>
-
-        <svg class="dia" viewBox="0 0 520 390" role="img" aria-label="Ilustración: el sol recorre el cielo sobre una escuela, una casa y un negocio con paneles solares en el techo">
-          <defs>
-            <linearGradient id="oro-sol" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBCD6F"/><stop offset=".55" stop-color="#D8AF3E"/><stop offset="1" stop-color="#8F6618"/></linearGradient>
-            <linearGradient id="oro-linea" gradientUnits="userSpaceOnUse" x1="20" y1="330" x2="500" y2="330"><stop offset="0" stop-color="#EBCD6F"/><stop offset=".55" stop-color="#D8AF3E"/><stop offset="1" stop-color="#8F6618"/></linearGradient>
-            <clipPath id="cielo"><rect x="-90" y="-90" width="700" height="419"/></clipPath>
-            <radialGradient id="halo-sol"><stop offset="0" stop-color="#EBCD6F" stop-opacity=".6"/><stop offset=".45" stop-color="#D8AF3E" stop-opacity=".22"/><stop offset="1" stop-color="#D8AF3E" stop-opacity="0"/></radialGradient>
-          </defs>
-          <path class="arco-guia" d="M40 330 A220 270 0 0 1 480 330"/>
-          <path class="arco-oro" id="arco" pathLength="1" d="M40 330 A220 270 0 0 1 480 330"/>
-          <g clip-path="url(#cielo)"><g id="sol-q" transform="translate(260 60)"><circle r="50" fill="url(#halo-sol)"/><circle r="15" fill="url(#oro-sol)"/></g></g>
-          <line class="horizonte-q" x1="-10" y1="330" x2="530" y2="330"/>
-
-          <!-- Escuela -->
-          <path class="trazo relleno" pathLength="1" d="M100 330 V256 H214 V330"/>
-          <path class="trazo relleno" pathLength="1" d="M134 256 L157 238 L180 256"/>
-          <path class="trazo" pathLength="1" d="M157 238 V214 H172 V224 H157"/>
-          <path class="trazo" pathLength="1" d="M149 330 V304 H165 V330"/>
-          <path class="trazo oro" pathLength="1" d="M105 251 H127"/>
-          <path class="trazo oro" pathLength="1" d="M187 251 H209"/>
-          <rect class="ventana" x="110" y="272" width="12" height="16"/><rect class="ventana" x="128" y="272" width="12" height="16"/>
-          <rect class="ventana" x="174" y="272" width="12" height="16"/><rect class="ventana" x="192" y="272" width="12" height="16"/>
-          <!-- Casa -->
-          <path class="trazo relleno" pathLength="1" d="M246 330 V276 H306 V330"/>
-          <path class="trazo relleno" pathLength="1" d="M238 278 L276 244 L314 278"/>
-          <path class="trazo" pathLength="1" d="M268 330 V306 H284 V330"/>
-          <path class="trazo oro" pathLength="1" d="M287 249 L306 266"/>
-          <rect class="ventana" x="252" y="288" width="11" height="12"/><rect class="ventana" x="289" y="288" width="11" height="12"/>
-          <!-- Negocio -->
-          <path class="trazo relleno" pathLength="1" d="M338 330 V266 H424 V330"/>
-          <path class="trazo relleno" pathLength="1" d="M333 266 H429 L424 281 H338 Z"/>
-          <path class="trazo" pathLength="1" d="M394 330 V294 H414 V330"/>
-          <path class="trazo oro" pathLength="1" d="M352 260 H410"/>
-          <rect class="ventana" x="347" y="292" width="36" height="24"/>
-
-          <text class="rotulo" x="157" y="355">Escuela</text><text class="rotulo" x="276" y="355">Hogar</text><text class="rotulo" x="381" y="355">Negocio</text>
-          <text class="unidad-q" x="157" y="377">kWh</text><text class="unidad-q" x="276" y="377">kW</text><text class="unidad-q" x="381" y="377">MXN</text>
-        </svg>
-      </div>
-      <p class="sigue" aria-hidden="true">Sigue bajando<svg viewBox="0 0 18 22"><path d="M9 1V20M2 13l7 7 7-7"/></svg></p>
-    </div>
-  </section>
-
-  <!-- ===================== ¿POR QUÉ ALBA VOLT? ===================== -->
-  <section class="banda-oscura seccion" id="por-que" aria-labelledby="titulo-por-que">
-    <div class="wrap">
-      <div data-ver>
-        <p class="ceja aparece">¿Por qué Alba Volt?</p>
-        <h2 class="titulo-por-que" id="titulo-por-que">Una propuesta que puedes revisar línea por línea</h2>
-        <p class="entrada-oscura aparece">Sigue la corriente: cada punto del circuito es una razón para confiar en los números que te vamos a entregar.</p>
+  <!-- ===================== EL SOL: ¿QUIÉNES SOMOS? + ¿POR QUÉ ALBA VOLT? ===================== -->
+  <section class="banda-oscura escena-fija sol-escena" id="quienes" data-paso="0" aria-labelledby="titulo-quienes">
+    <div class="fijo sol-fijo">
+      <div class="sol-cielo" aria-hidden="true">
+        <div class="sol-halo"></div>
+        <canvas class="sol-corona" id="sol-corona"></canvas>
+        <div class="sol-disco" id="sol-disco"><canvas id="sol-textura"></canvas></div>
       </div>
 
-      <div class="circuito" id="circuito">
-        <div class="pista" aria-hidden="true"><div class="carga"></div><div class="chispa"></div></div>
-
-        <article class="ventaja">
-          <span class="nodo" aria-hidden="true"></span>
-          <div class="tarjeta">
-            <div class="tarjeta-cabeza">
-              <svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M8 12H40V36H8Z M18.7 12V36 M29.3 12V36 M8 24H40"/></svg>
-              <span class="unidad">Marca · modelo · proveedor</span>
-            </div>
-            <h3>Equipos que existen</h3>
-            <p>Cotizamos paneles, inversores y baterías reales, cada uno con su ficha técnica, proveedor, enlace y fecha de consulta.</p>
-          </div>
+      <div class="sol-tarjetas wrap" id="sol-tarjetas">
+        <article class="sol-tarjeta">
+          <h2 id="titulo-quienes">¿Quiénes somos?</h2>
+          <div class="filete" aria-hidden="true"></div>
+          <p>Una consultoría de energía solar en formación. Dimensionamos y cotizamos sistemas fotovoltaicos a partir del consumo real de cada cliente.</p>
         </article>
-
-        <article class="ventaja">
-          <span class="nodo" aria-hidden="true"></span>
-          <div class="tarjeta">
-            <div class="tarjeta-cabeza">
-              <span class="formula-mini" aria-hidden="true">E = P × t</span>
-              <span class="unidad">kW · kWh</span>
-            </div>
-            <h3>Cálculos a la vista</h3>
-            <p>Cada cifra indica si es un dato oficial, un cálculo o una estimación, junto con su fórmula y sus unidades.</p>
-          </div>
+        <article class="sol-tarjeta">
+          <p class="ceja">Nuestro nombre</p>
+          <h3>Alba + volt</h3>
+          <p>«Alba» es el amanecer y «volt», la unidad de tensión eléctrica. El sol que nace en nuestro logotipo une las dos ideas.</p>
         </article>
-
-        <article class="ventaja">
-          <span class="nodo" aria-hidden="true"></span>
-          <div class="tarjeta">
-            <div class="tarjeta-cabeza">
-              <svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M4 24H14 M14 14V34 M19 19V29 M19 24H29 M29 14V34 M34 19V29 M34 24H44"/></svg>
-              <span class="unidad">V · A</span>
-            </div>
-            <h3>Compatibilidad verificada</h3>
-            <p>Antes de cotizar revisamos que las tensiones y corrientes de paneles, inversor y baterías funcionen juntas.</p>
-          </div>
+        <article class="sol-tarjeta">
+          <p class="ceja">Lo que hacemos</p>
+          <h3>Del recibo a la propuesta</h3>
+          <p>Convertimos el consumo eléctrico de escuelas, hogares y negocios en una propuesta técnica y económica: qué instalar, cuánto cuesta y cuánto podría ahorrar.</p>
+          <ul class="sol-chips" aria-label="Unidades con las que trabajamos"><li>kWh</li><li>kW</li><li>MXN</li></ul>
         </article>
-
-        <article class="ventaja">
-          <span class="nodo" aria-hidden="true"></span>
-          <div class="tarjeta">
-            <div class="tarjeta-cabeza">
-              <svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M14 6H30L36 12V42H14Z M30 6V12H36 M19 21H31 M19 27H31 M19 33H27"/></svg>
-              <span class="unidad">MXN · años</span>
-            </div>
-            <h3>Lista para decidir</h3>
-            <p>Inversión, ahorro estimado y retorno de inversión en un reporte PDF pensado para quien no es especialista.</p>
-          </div>
+        <article class="sol-tarjeta">
+          <p class="ceja">Cómo trabajamos</p>
+          <h3>Supuestos a la vista</h3>
+          <p>Con datos verificables, unidades claras y los supuestos siempre a la vista: cada cifra indica si es un dato oficial, un cálculo o una estimación.</p>
         </article>
-
-        <div class="cierre">
-          <span class="nodo" aria-hidden="true"></span>
-          <div class="cierre-contenido">
-            <h3>El circuito se cierra con tus números</h3>
-            <p>La mejor forma de evaluarnos es con tu propio consumo.</p>
-            <a class="boton boton-principal" href="#cotizador">Ver mi cotización <span class="flecha abajo" aria-hidden="true">↓</span></a>
-            <p class="aviso"><strong>Estimaciones, no garantías.</strong> El ahorro depende del consumo y de la tarifa eléctrica reales de cada cliente; por eso siempre mostramos los supuestos.</p>
-          </div>
-        </div>
+        <article class="sol-tarjeta sol-porque" id="por-que" aria-labelledby="titulo-por-que">
+          <h2 id="titulo-por-que">¿Por qué Alba Volt?</h2>
+          <div class="filete" aria-hidden="true"></div>
+          <p>Presentamos un catálogo vigente de equipos reales, con su compatibilidad eléctrica verificada y sus precios.</p>
+          <ul class="sol-chips"><li>Catálogo</li><li>Compatibilidad</li><li>Precios</li></ul>
+          <a class="boton boton-principal boton-chico" href="#cotizador">Ver mi cotización <span class="flecha abajo" aria-hidden="true">↓</span></a>
+          <p class="nota">Estimaciones, no garantías: el ahorro depende del consumo y la tarifa reales.</p>
+        </article>
       </div>
+
+      <div class="sol-pasos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="sol-sigue" aria-hidden="true">Sigue bajando<svg viewBox="0 0 14 18"><path d="M7 1V16M1.5 10.5L7 16l5.5-5.5"/></svg></p>
     </div>
   </section>
 
@@ -2472,8 +2329,6 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
     });
   }
   letras(document.getElementById("eslogan"), "letra");
-  letras(document.getElementById("titulo-quienes"), "letra-q");
-  palabras(document.getElementById("titulo-por-que"));
 
   /* ---------- Rayos de fondo: tres formas distintas ---------- */
   var FORMAS = [
@@ -2572,40 +2427,172 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
   }
 
   /* ---------- Escenas ---------- */
-  var quienes = document.getElementById("quienes"), arco = document.getElementById("arco"), solQ = document.getElementById("sol-q");
-  var circuito = document.getElementById("circuito"), nodos = Array.prototype.slice.call(circuito.querySelectorAll(".ventaja, .cierre"));
   var cot = document.getElementById("cotizador");
-  var largoArco = arco.getTotalLength ? arco.getTotalLength() : 0;
 
-  // ¿Quiénes somos?: el scroll fija la meta y el dibujo la alcanza con suavidad
-  var meta = { s: 0, e: 0 }, ahora = { s: 0, e: 0 }, suavizando = false;
-  function pintarQuienes() {
-    quienes.style.setProperty("--s", ahora.s.toFixed(4));
-    quienes.style.setProperty("--e", ahora.e.toFixed(4));
-    if (largoArco) { var pt = arco.getPointAtLength(ahora.s * largoArco); solQ.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")"); }
+  /* ---------- El sol: textura realista generada una sola vez ----------
+     Granulación (celdas de Worley proyectadas sobre una esfera), oscurecimiento
+     hacia el limbo, fáculas y un borde de flamas. */
+  var solSec = document.getElementById("quienes"), solFijo = solSec.querySelector(".sol-fijo");
+  var solDisco = document.getElementById("sol-disco"), solTextura = document.getElementById("sol-textura"), solCorona = document.getElementById("sol-corona");
+  var solTarjetas = Array.prototype.slice.call(solSec.querySelectorAll(".sol-tarjeta"));
+  var FR = 0.86; // radio del disco respecto a la mitad del lienzo (el resto es el borde de flamas)
+
+  function hsh(x, y, s) {
+    var h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function ruido(x, y, s) {
+    var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    var a = hsh(xi, yi, s), b = hsh(xi + 1, yi, s), c = hsh(xi, yi + 1, s), d = hsh(xi + 1, yi + 1, s);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y, s, o) {
+    var t = 0, amp = 0.5, n = 0;
+    for (var i = 0; i < o; i++) { t += amp * ruido(x, y, s + i * 17); n += amp; x *= 2.03; y *= 2.03; amp *= 0.5; }
+    return t / n;
+  }
+  function granulo(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y), f1 = 9, f2 = 9;
+    for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+      var gx = xi + dx, gy = yi + dy;
+      var px = gx + 0.12 + 0.76 * hsh(gx, gy, 7) - x, py = gy + 0.12 + 0.76 * hsh(gx, gy, 11) - y;
+      var d = px * px + py * py;
+      if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
+    }
+    return Math.sqrt(f2) - Math.sqrt(f1);
+  }
+  function suave(a, b, x) { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }
+
+  // Rampa de color: del limbo (naranja profundo) al centro (casi blanco), afinada a la paleta dorada
+  var RAMPA = [[0, 58, 22, 4], [0.28, 128, 58, 10], [0.46, 178, 104, 22], [0.62, 216, 160, 52], [0.76, 235, 200, 105], [0.9, 250, 228, 160], [1, 255, 248, 228]];
+  var LUT = new Uint8ClampedArray(256 * 3);
+  for (var li = 0; li < 256; li++) {
+    var lt = li / 255, k = 1; while (k < RAMPA.length - 1 && RAMPA[k][0] < lt) k++;
+    var A = RAMPA[k - 1], B = RAMPA[k], m = (lt - A[0]) / (B[0] - A[0]);
+    for (var ch = 0; ch < 3; ch++) LUT[li * 3 + ch] = A[ch + 1] + (B[ch + 1] - A[ch + 1]) * m;
+  }
+
+  function generarSol(cv, S, listo) {
+    cv.width = cv.height = S;
+    var cx = cv.getContext("2d"); if (!cx) return;
+    var img = cx.createImageData(S, S), D = img.data, c = S / 2, rd = c * FR, K = 105, fila = 0;
+    function pixel(x, y) {
+      var nx = (x + 0.5 - c) / rd, ny = (y + 0.5 - c) / rd, r2 = nx * nx + ny * ny, i = (y * S + x) * 4;
+      var r = Math.sqrt(r2), borde = clamp((1 - r) * rd + 0.5); // cobertura del disco (antialias)
+      var R0 = 0, G0 = 0, B0 = 0, A0 = 0;
+      if (r < 1.02) {
+        var rr = Math.min(r2, 0.9999), mu = Math.sqrt(1 - rr);
+        var lon = Math.atan2(nx, mu), lat = Math.asin(clamp((ny + 1) / 2) * 2 - 1);
+        var u = lon * K, v = lat * K;
+        u += (ruido(u * 0.3, v * 0.3, 3) - 0.5) * 0.9; v += (ruido(u * 0.3 + 9, v * 0.3, 5) - 0.5) * 0.9;
+        var g = suave(0.0, 0.42, granulo(u, v));
+        var meso = fbm(lon * 7, lat * 7, 21, 4);
+        var lm = 1 - mu, I = 1 - 0.6 * lm - 0.18 * lm * lm;
+        var fac = suave(0.56, 0.78, fbm(lon * 5 + 10, lat * 5, 31, 3)) * Math.pow(lm, 1.4) * 0.28;
+        var val = I * (0.87 + 0.15 * g) * (0.86 + 0.26 * meso) + fac;
+        var t = clamp(val * 0.97) * 255 | 0;
+        R0 = LUT[t * 3]; G0 = LUT[t * 3 + 1]; B0 = LUT[t * 3 + 2]; A0 = 255;
+      }
+      if (borde >= 1) { D[i] = R0; D[i + 1] = G0; D[i + 2] = B0; D[i + 3] = 255; return; }
+      // Borde: flamas y espículas que salen del limbo
+      var dlt = Math.max(0, r - 1), ca = nx / (r || 1), sa = ny / (r || 1);
+      var alto = 0.012 + 0.06 * Math.pow(fbm(ca * 6 + 40, sa * 6 + 40, 61, 4), 2.4) * 2.2;
+      var lengua = fbm(ca * 26 + dlt * 9, sa * 26 - dlt * 9, 83, 3);
+      var a = Math.exp(-dlt / alto) * (0.55 + 0.6 * lengua) + Math.exp(-dlt / 0.05) * 0.25;
+      a = clamp(a);
+      var Rf = 150 + 95 * a, Gf = 62 + 120 * a * a, Bf = 12 + 60 * a * a * a;
+      var aF = a * 255;
+      // mezcla disco (cobertura) sobre flama
+      D[i] = Rf + (R0 - Rf) * borde; D[i + 1] = Gf + (G0 - Gf) * borde; D[i + 2] = Bf + (B0 - Bf) * borde;
+      D[i + 3] = aF + (A0 - aF) * borde;
+    }
+    function tramo() {
+      var fin = Math.min(S, fila + 40);
+      for (var y = fila; y < fin; y++) for (var x = 0; x < S; x++) pixel(x, y);
+      cx.putImageData(img, 0, 0, 0, fila, S, fin - fila);
+      fila = fin;
+      if (fila < S) requestAnimationFrame(tramo); else if (listo) listo();
+    }
+    requestAnimationFrame(tramo);
+  }
+
+  // Corona: rayos largos y suaves; se dibuja pequeña y el navegador la difumina al ampliarla
+  function dibujarCorona(cv) {
+    var S = 480; cv.width = cv.height = S;
+    var c = cv.getContext("2d"); if (!c) return;
+    var m = S / 2, rd = m / 1.64; // radio del disco dentro del lienzo de la corona
+    var gr = c.createRadialGradient(m, m, rd * 0.96, m, m, m);
+    gr.addColorStop(0, "rgba(255, 236, 170, .85)"); gr.addColorStop(0.06, "rgba(235, 205, 111, .5)");
+    gr.addColorStop(0.25, "rgba(216, 175, 62, .16)"); gr.addColorStop(1, "rgba(216, 175, 62, 0)");
+    c.fillStyle = gr; c.fillRect(0, 0, S, S);
+    c.globalCompositeOperation = "lighter";
+    for (var i = 0; i < 160; i++) {
+      var ang = hsh(i, 1, 91) * Math.PI * 2, largo = rd * (0.12 + Math.pow(hsh(i, 2, 91), 2.3) * 0.62);
+      var ancho = rd * (0.015 + hsh(i, 3, 91) * 0.05), al = 0.05 + hsh(i, 4, 91) * 0.12;
+      c.save(); c.translate(m, m); c.rotate(ang);
+      var g = c.createLinearGradient(0, -rd, 0, -rd - largo);
+      g.addColorStop(0, "rgba(255, 228, 150," + al + ")"); g.addColorStop(1, "rgba(216, 175, 62, 0)");
+      c.fillStyle = g; c.beginPath(); c.moveTo(-ancho, -rd * 0.99); c.lineTo(ancho, -rd * 0.99); c.lineTo(0, -rd - largo); c.closePath(); c.fill();
+      c.restore();
+    }
+    cv.classList.add("listo");
+  }
+
+  var solHecho = false;
+  function encenderSol() {
+    if (solHecho) return; solHecho = true;
+    dibujarCorona(solCorona);
+    var lado = Math.min(1280, Math.max(720, Math.round(solDisco.getBoundingClientRect().width * Math.min(window.devicePixelRatio || 1, 1.5))));
+    generarSol(solTextura, lado, function () { solTextura.classList.add("listo"); });
+  }
+  if ("IntersectionObserver" in window) {
+    var obsSol = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { obsSol.disconnect(); encenderSol(); } }, { rootMargin: "120% 0px" });
+    obsSol.observe(solSec);
+  } else encenderSol();
+
+  /* ---------- El sol gira con el scroll y las tarjetas viajan sobre él ---------- */
+  var N = solTarjetas.length, PASO = 76 * Math.PI / 180;
+  var geo = { cx: 0, cy: 0, R: 0, Rc: 0 };
+  var metaT = 0, ahoraT = 0, suavizando = false;
+  function medir() {
+    var w = solFijo.clientWidth, h = solFijo.clientHeight;
+    var R = Math.max(Math.min(h * 0.8, w * 0.66), h * 0.7);
+    geo.cx = w / 2; geo.cy = h * 1.04; geo.R = R; geo.Rc = geo.cy - h * (w < h ? 0.57 : 0.53);
+    solSec.style.setProperty("--E", (2 * R / FR).toFixed(1) + "px");
+    solSec.style.setProperty("--C", (2 * R * 1.64).toFixed(1) + "px");
+    solSec.style.setProperty("--cx", geo.cx.toFixed(1) + "px");
+    solSec.style.setProperty("--cy", geo.cy.toFixed(1) + "px");
+  }
+  function pintarSol() {
+    var t = ahoraT, grados = 180 / Math.PI;
+    solDisco.style.transform = "rotate(" + (-t * PASO * grados).toFixed(2) + "deg)";
+    solTarjetas.forEach(function (c, k) {
+      var th = (k - t) * PASO, a = Math.abs(th) / PASO;
+      var x = geo.cx + geo.Rc * Math.sin(th), y = geo.cy - geo.Rc * Math.cos(th);
+      c.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%) rotate(" + (th * grados * 0.3).toFixed(2) + "deg) scale(" + (1 - 0.1 * Math.min(1, a)).toFixed(3) + ")";
+      c.style.opacity = clamp(1 - a * 1.35).toFixed(3);
+      c.style.visibility = a > 0.95 ? "hidden" : "visible";
+      c.classList.toggle("activa", a < 0.35);
+    });
+    solSec.dataset.paso = Math.min(N - 1, Math.round(t));
   }
   function suavizar() {
-    var resto = 0;
-    ["s", "e"].forEach(function (k) { ahora[k] += (meta[k] - ahora[k]) * 0.07; resto += Math.abs(meta[k] - ahora[k]); });
-    pintarQuienes();
-    if (resto > 0.0015) requestAnimationFrame(suavizar); else suavizando = false;
+    ahoraT += (metaT - ahoraT) * 0.08;
+    if (Math.abs(metaT - ahoraT) < 0.001) ahoraT = metaT;
+    pintarSol();
+    if (ahoraT !== metaT) requestAnimationFrame(suavizar); else suavizando = false;
   }
   function actualizar() {
     pendiente = false;
-    var vh = window.innerHeight, r = quienes.getBoundingClientRect(), total = r.height - vh;
+    var r = solSec.getBoundingClientRect(), total = r.height - window.innerHeight;
     var p = total > 40 ? clamp(-r.top / total) : 1;
-    meta.s = 0.04 + clamp((p - 0.1) / 0.82) * 0.92;
-    meta.e = clamp((p - 0.44) / 0.14);
-    quienes.dataset.paso = p < 0.22 ? 0 : p < 0.48 ? 1 : p < 0.74 ? 2 : 3;
+    var q = clamp((p - 0.04) / 0.9) * (N - 1), n = Math.floor(q), f = q - n;
+    if (n >= N - 1) { n = N - 1; f = 0; }
+    f = suave(0.2, 0.8, f); // cada tarjeta se queda quieta un momento para leerla
+    metaT = n + f;
     if (!suavizando) { suavizando = true; requestAnimationFrame(suavizar); }
-
-    var rc = circuito.getBoundingClientRect(), pc = clamp((vh * 0.62 - rc.top) / rc.height);
-    circuito.style.setProperty("--p", pc.toFixed(4));
-    circuito.classList.toggle("completo", pc >= 0.985);
-    nodos.forEach(function (n) {
-      var nodo = n.querySelector(".nodo").getBoundingClientRect();
-      n.classList.toggle("activa", pc * rc.height >= nodo.top + nodo.height / 2 - rc.top - 2);
-    });
   }
   var pendiente = false;
   function pedir() { if (!pendiente) { pendiente = true; requestAnimationFrame(actualizar); } }
@@ -2614,15 +2601,21 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
     raiz.classList.add("vivo");
     cot.classList.remove("lista");
     window.addEventListener("scroll", pedir, { passive: true });
-    window.addEventListener("resize", pedir);
-    actualizar();
+    window.addEventListener("resize", function () { medir(); pintarSol(); pedir(); });
+    medir(); actualizar();
+    // «Por qué Alba Volt» lleva al punto del giro donde aparece su tarjeta
+    document.querySelectorAll('a[href="#por-que"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var total = solSec.offsetHeight - window.innerHeight;
+        window.scrollTo({ top: solSec.getBoundingClientRect().top + window.pageYOffset + total * 0.97, behavior: "smooth" });
+      });
+    });
     function alVer(el, umbral, fn) {
       var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { o.disconnect(); fn(el); } }); }, { threshold: umbral });
       o.observe(el);
     }
     document.querySelectorAll("[data-ver]").forEach(function (el) { alVer(el, 0.35, function () { el.classList.add("visto"); }); });
-    // El título de ¿Quiénes somos? se forma solo al llegar
-    alVer(quienes.querySelector(".fijo"), 0.6, function () { quienes.classList.add("visto"); });
     // El panel se arma solo al entrar en pantalla y después gira
     alVer(document.getElementById("panel-escena"), 0.55, function () {
       cot.classList.add("armar");
