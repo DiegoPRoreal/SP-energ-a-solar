@@ -4749,7 +4749,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var fmt = A.fmt, num = A.num;
   function n(x, d) { return x == null ? "—" : fmt(x, d == null ? (x % 1 ? 2 : 0) : d); }
-  function mxn(v) { return "$" + fmt(v, 2) + " MXN"; }
+  function mxn(v) { return (v < 0 ? "−$" : "$") + fmt(Math.abs(v), 2) + " MXN"; }
   function fecha(iso) { var p = iso.split("-"); return Number(p[2]) + " " + ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][Number(p[1]) - 1] + " " + p[0]; }
 
   var TODOS = C.paneles.concat(C.inversores, C.baterias);
@@ -5420,7 +5420,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   function $(id) { return document.getElementById(id); }
   var fmt = A.fmt, num = A.num, reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function f0(x) { return fmt(x, 0); } function f1(x) { return fmt(x, 1); } function f2(x) { return fmt(x, 2); }
-  function mxn(v) { return "$" + fmt(v, 2) + " MXN"; }
+  function mxn(v) { return (v < 0 ? "−$" : "$") + fmt(Math.abs(v), 2) + " MXN"; }
   var MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
   /* ---------- Supuestos generales del cálculo (todos aparecen en el reporte) ---------- */
@@ -5718,11 +5718,13 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   }
   function flujoGraf(h, flujo, altoMax) {
     var c = h.c, x0 = M + 90, y0 = h.y + 36, w = W - 2 * M - 100, alto = altoMax || 340;
-    var mn = Math.min.apply(null, flujo), mx = Math.max.apply(null, flujo), rango = (mx - mn) || 1;
+    // El eje siempre incluye el cero: las barras se dibujan desde la línea de 0, y si todo el
+    // flujo es negativo (no se recupera en la vida útil) el cero quedaría fuera de la gráfica.
+    var mn = Math.min(0, Math.min.apply(null, flujo)), mx = Math.max(0, Math.max.apply(null, flujo)), rango = (mx - mn) || 1;
     function Y(v) { return y0 + (mx - v) / rango * alto; }
     c.fillStyle = "rgba(91,107,133,.35)"; c.fillRect(x0, Y(0), w, 1.5);
     c.font = FX(14); c.fillStyle = GR; c.textAlign = "right";
-    [mx, 0, mn].filter(function (v, i, a) { return i === 1 || Math.abs(Y(v) - Y(0)) > 26; }).forEach(function (v) { c.fillText("$" + fmt(v / 1000, 0) + " mil", x0 - 10, Y(v) + 5); });
+    [mx, 0, mn].filter(function (v, i, a) { return i === 1 || Math.abs(Y(v) - Y(0)) > 26; }).forEach(function (v) { c.fillText((v < 0 ? "−$" : "$") + fmt(Math.abs(v) / 1000, 0) + " mil", x0 - 10, Y(v) + 5); });
     var bw = w / flujo.length;
     flujo.forEach(function (v, i) {
       var x = x0 + i * bw + 3, top = Math.min(Y(v), Y(0)), bh = Math.abs(Y(v) - Y(0));
