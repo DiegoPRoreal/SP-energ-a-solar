@@ -972,8 +972,30 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
 @media (min-width: 860px) {
   .cz-tipos { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
   .cz-tipo { grid-column: span 2; }
-  .cz-tipo-otros { grid-column: 3 / span 2; }
+  .cz-tipo-otros { grid-column: 2 / span 2; }
+  .cz-tipo-ejemplo { grid-column: 4 / span 2; }
 }
+/* Ejemplo precargado: brilla y lleva sello */
+.cz-tipo-ejemplo { border-color: var(--dorado); animation: cz-brillo 2.6s ease-in-out infinite; }
+@keyframes cz-brillo {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(216, 175, 62, .45), 0 0 18px -2px rgba(216, 175, 62, .35); }
+  50% { box-shadow: 0 0 0 2px rgba(235, 205, 111, .9), 0 0 42px 4px rgba(216, 175, 62, .55); }
+}
+.cz-tipo-ejemplo::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(115deg, transparent 35%, rgba(235, 205, 111, .22) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%; animation: cz-destello 3.2s ease-in-out infinite;
+}
+@keyframes cz-destello { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 0; } }
+.cz-sello {
+  position: absolute; left: 12px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; pointer-events: none;
+  padding: 5px 12px; border-radius: 999px; background: linear-gradient(90deg, #E8C763, var(--dorado) 55%, #8F6618);
+  color: var(--azul-noche, #0C1D3A); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  box-shadow: 0 6px 18px -8px rgba(216, 175, 62, .9);
+}
+.cz-sello i { font-style: normal; }
+.cz.eligiendo .cz-tipo-ejemplo { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cz-tipo-ejemplo, .cz-tipo-ejemplo::before { animation: none; } }
 .cz-tipo {
   position: relative; display: block; height: clamp(160px, 27svh, 270px); padding: 0; overflow: hidden;
   border: 1px solid var(--filete-oscuro); border-radius: var(--radio); background: transparent;
@@ -1613,6 +1635,11 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
             <span class="cz-lienzo"><svg class="cz-icono" viewBox="0 0 140 110" aria-hidden="true"><path d="M42 46h52v52H42zM42 46l16-18h52l-16 18M94 98l16-18V28"/><text x="68" y="84">?</text></svg></span>
             <span class="cz-tipo-rot"><b>Otros</b><small>Cualquier otro espacio</small></span>
           </button>
+          <button class="cz-tipo cz-tipo-ejemplo" type="button" data-tipo="ejemplo" aria-describedby="cz-ejemplo-sello">
+            <span class="cz-lienzo"><svg class="cz-icono" viewBox="0 0 140 110" aria-hidden="true"><path d="M24 98V54h92v44M54 54l16-13 16 13M70 41V22h14v8H70M62 98V78h16v20"/><path class="oro" d="M30 49h18M92 49h18"/><rect x="33" y="64" width="9" height="12"/><rect x="47" y="64" width="9" height="12"/><rect x="84" y="64" width="9" height="12"/><rect x="98" y="64" width="9" height="12"/></svg></span>
+            <span class="cz-tipo-rot"><b>Secundaria de ejemplo</b><small>Institución educativa mediana, con datos listos</small></span>
+            <span class="cz-sello" id="cz-ejemplo-sello"><i aria-hidden="true">★</i> Ejemplo precargado</span>
+          </button>
         </div>
       </div>
     </section>
@@ -1827,6 +1854,7 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
             Descargar reporte PDF <span aria-hidden="true">↓</span>
           </button>
           <button class="boton boton-contorno rp-ver" id="rp-ver" type="button">Previsualización</button>
+          <button class="boton boton-contorno rp-ver" id="rp-imprimir" type="button">Imprimir reporte <span aria-hidden="true">⎙</span></button>
         </div>
         <p class="cz-ayuda rp-nota" id="rp-nota"></p>
       </div>
@@ -1835,6 +1863,7 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
         <div class="rp-prev-barra">
           <b id="rp-prev-t">Previsualización del reporte</b>
           <span class="rp-prev-n" id="rp-prev-n"></span>
+          <button class="boton boton-contorno boton-chico" id="rp-prev-imprimir" type="button">Imprimir ⎙</button>
           <button class="boton boton-principal boton-chico" id="rp-prev-bajar" type="button">Descargar reporte PDF ↓</button>
           <button class="ct-x rp-prev-x" id="rp-prev-x" type="button" aria-label="Cerrar la previsualización">×</button>
         </div>
@@ -3645,16 +3674,6 @@ window.ALBA_CATALOGO = (function () {
       fuente: "Ficha pública de SYSCOM.", fuenteUrl: null,
       notas: ["El título dice 645 W, pero la tabla eléctrica de SYSCOM indica Pmax = 640 W (y 44.36 V × 14.43 A = 640 W). Se usan los valores de la tabla, que son los más conservadores."],
       pallet: "LR772HVHF645M/35PALLET · 35 piezas", ref: null },
-
-    { id: "LR866HVD645M", sys: 243958, marca: "LONGI", modelo: "LR866HVD645M",
-      nombre: "Módulo solar Hi-MO X10 645 W bifacial, HPBC 2.0",
-      tipo: ["Monocristalino", "Bifacial", "Back contact (HPBC 2.0)"],
-      e: { pmax: 645, vmp: 44.56, imp: 14.48, voc: 53.7, isc: 15.17, eff: 23.9, vmaxSis: null, fusible: null, coefVoc: -0.20, coefP: -0.26 },
-      m: { largo: 2382, ancho: 1134, alto: 30, peso: 33.5, celdas: 144 },
-      garantia: "15 años contra defectos y 25 años de potencia",
-      fuente: "Ficha pública de SYSCOM.", fuenteUrl: null,
-      notas: ["Bifacial; SYSCOM no publica el porcentaje de bifacialidad. Se usan los valores de la cara frontal."], ref: { precio: 2789.00, iva: true, fuente: "Intercompras", fecha: "2026-12-01", url: "https://intercompras.com/p/modulo-solar-longi-lr866hvd645m-w-monocristalino-hpbc-bifacial-v-max-alta-439808", nota: "Precio de 1 a 2 piezas, IVA incluido. Precio al público de una tienda en línea, no de distribuidor: es una estimación y suele ser más alto que el de SYSCOM. Confirmar con SYSCOM." } },
-
     { id: "LP182*210M66NB620WBLK", sys: 254579, marca: "LEAPTON", modelo: "LP182*210M66NB620WBLK",
       nombre: "Módulo solar bifacial doble vidrio Full Black 620 W, TOPCon",
       tipo: ["Monocristalino", "Bifacial", "TOPCon"],
@@ -3672,16 +3691,6 @@ window.ALBA_CATALOGO = (function () {
       m: { largo: 1908, ancho: 1134, alto: 30, peso: null, celdas: 120 },
       garantia: "12 años contra defectos y 25 años de potencia",
       fuente: "Ficha pública de SYSCOM.", fuenteUrl: null, notas: [], ref: null },
-
-    { id: "ETNR66TBH620GL", sys: 243382, marca: "ELITE SOLAR", modelo: "ETNR66TBH620GL",
-      nombre: "Módulo TOPCon 620 W bifacial, 132 celdas",
-      tipo: ["Monocristalino", "Bifacial", "TOPCon"],
-      e: { pmax: 620, vmp: null, imp: null, voc: 49.1, isc: 15.19, eff: 23, vmaxSis: 1500, fusible: 30, coefVoc: null, coefP: null },
-      m: { largo: 2382, ancho: 1134, alto: 30, peso: 33, celdas: 132 },
-      garantia: "12 años; 30 años de rendimiento lineal",
-      fuente: "Ficha pública de SYSCOM (Voc, Isc y eficiencia aparecen como valores \"hasta\").", fuenteUrl: null,
-      notas: ["SYSCOM no publica Vmp ni Imp: no se puede verificar la ventana MPPT ni la corriente de operación con este módulo."], ref: { precio: 2020.99, iva: true, fuente: "SILY MX", fecha: "2026-12-01", url: "https://sily.mx/products/panel-solar-topcon-620-w-49-1-vcc-monocristalino-132-celdas-etnr66tbh620gl", nota: "Precio de oferta, IVA incluido. Precio al público de una tienda en línea, no de distribuidor: es una estimación y suele ser más alto que el de SYSCOM. Confirmar con SYSCOM." } },
-
     { id: "EPL37024AL", sys: 254080, marca: "EPCOM POWERLINE", modelo: "EPL37024AL",
       nombre: "Módulo solar 370 W, 24 Vcc, monocristalino grado A",
       tipo: ["Monocristalino", "Sistema de 24 V"],
@@ -3717,13 +3726,6 @@ window.ALBA_CATALOGO = (function () {
       e: { pmax: 30, vmp: 19, imp: 1.58, voc: 22.8, isc: 1.72, eff: 19.83, vmaxSis: 1000, fusible: null, coefVoc: null, coefP: null },
       m: { largo: 465, ancho: 400, alto: 25, peso: 2, celdas: 36 },
       garantia: "5 años", fuente: "Ficha pública de SYSCOM.", fuenteUrl: null, notas: [], ref: null },
-
-    { id: "EPL1012AL", sys: 232181, marca: "EPCOM POWERLINE", modelo: "EPL1012AL",
-      nombre: "Módulo solar 10 W, 12 Vcc, 36 celdas grado A",
-      tipo: ["Monocristalino", "Sistema de 12 V"],
-      e: { pmax: 10, vmp: 19.4, imp: 0.52, voc: 23.4, isc: 0.56, eff: null, vmaxSis: 1000, fusible: null, coefVoc: null, coefP: null },
-      m: { largo: 330, ancho: 210, alto: 25, peso: 0.9, celdas: 36 },
-      garantia: "5 años", fuente: "Ficha pública de SYSCOM.", fuenteUrl: null, notas: [], ref: { precio: 291.00, iva: true, fuente: "Cyberpuerta", fecha: "2026-12-01", url: "https://www.cyberpuerta.mx/Energia/Energia-Solar/Paneles-Solares/Epcom-Panel-Solar-EPL1012AL-36-Celdas-18-6V-10W-Silicio-Monocristalino-Isc-0-5A.html", nota: "La página no dice si incluye IVA; se toma como precio al público con IVA. Precio al público de una tienda en línea, no de distribuidor: es una estimación y suele ser más alto que el de SYSCOM. Confirmar con SYSCOM." } }
   ];
 
   var inversores = [
@@ -3754,9 +3756,9 @@ window.ALBA_CATALOGO = (function () {
     { id: "PV398048TLV", sys: 238915, marca: "MUST", modelo: "PV398048TLV",
       nombre: "Inversor cargador para sistemas aislados 8 kW, 48 Vcd, 220 Vca",
       tipo: ["Híbrido / aislado con baterías"], baterias: true,
-      e: { pac: 8000, pfvMax: 5000, mpptMin: 64, mpptMax: 235, vdcMax: null, nMppt: null, cadenas: null, iMppt: null, iscMppt: null, icarga: 60, vac: 220, iac: null, eff: null, vbat: 48 },
-      garantia: "3 años", fuente: "Ficha pública de SYSCOM.",
-      notas: ["Admite baterías de litio, gel y plomo-ácido.", "No publica el Voc máximo de entrada; para validar se usa el límite superior de la ventana MPPT (235 V).", "La potencia FV máxima (5,000 W) es menor que la del inversor (8,000 W)."], ref: null }
+      e: { pac: 8000, pfvMax: 5000, mpptMin: 64, mpptMax: 235, vdcMax: 250, nMppt: null, cadenas: null, iMppt: null, iscMppt: null, icarga: 60, vac: 220, iac: null, eff: null, vbat: 48 },
+      garantia: "3 años", fuente: "Ficha pública de SYSCOM; voltaje máximo de entrada FV (250 Vcd), ventana MPPT (64–235 Vcd), potencia FV máxima (5,000 W) y corriente máxima de carga solar (100 A, lado batería) de la hoja de datos del fabricante MUST, serie PV3900, modelo de 8 kW (consulta del 3 de diciembre de 2026).", fuenteUrl: "https://www.mustsolar.com/product/pv3900-series-8-12kw/",
+      notas: ["Admite baterías de litio, gel y plomo-ácido.", "SYSCOM no publica el voltaje máximo de entrada; el fabricante lo fija en 250 Vcd (voltaje máximo en circuito abierto del arreglo).", "Ni SYSCOM ni el fabricante publican la corriente máxima de cortocircuito de entrada FV. Como referencia se calcula la corriente que corresponde a la potencia FV máxima en el voltaje MPPT más bajo: 5,000 W ÷ 64 V = 78.1 A (cálculo, no dato del fabricante).", "La potencia FV máxima (5,000 W) es menor que la del inversor (8,000 W)."], ref: null }
   ];
 
   var baterias = [
@@ -3785,12 +3787,6 @@ window.ALBA_CATALOGO = (function () {
       e: { vnom: 51.2, ah: 200, kwh: 10.24, dod: 100, imax: 200, vmin: 44.8, vmax: 57.6, ciclos: "6000 a 100 % DoD", paralelo: 15 },
       m: { dim: "520 × 165 × 865 mm", peso: 96 }, garantia: "7 años",
       fuente: "Ficha pública de SYSCOM.", notas: ["Corriente de carga recomendada: 100 A.", "La DoD de 100 % es la condición de la prueba de ciclos."], ref: null },
-    { id: "LFP100EP51.2V3", sys: 250160, marca: "EPEVER", modelo: "LFP100EP51.2V3",
-      nombre: "Batería LiFePO4 51.2 V, 100 Ah, rack 3U",
-      tipo: ["LiFePO4", "Rack"],
-      e: { vnom: 51.2, ah: 100, kwh: 5.12, dod: 80, imax: 100, vmin: 41.6, vmax: 57.6, ciclos: "> 6000 a 80 % DoD", paralelo: 32 },
-      m: { dim: "476 × 450 × 136 mm", peso: null }, garantia: "3 años",
-      fuente: "Ficha pública de SYSCOM.", notas: ["Descarga recomendada: 50 A.", "No es compatible con otras versiones de la batería."], ref: { precio: 14719.00, iva: true, fuente: "Intercompras", fecha: "2026-12-01", url: "https://intercompras.com/p/bateria-epever-lfp100ep512v3-litio-lifepo4-ah-v-ciclos-dod-montaje-rack-3u-461867", nota: "IVA incluido. Precio al público de una tienda en línea, no de distribuidor: es una estimación y suele ser más alto que el de SYSCOM. Confirmar con SYSCOM." } }
   ];
 
   [paneles, inversores, baterias].forEach(function (lista, k) {
@@ -3811,7 +3807,7 @@ window.ALBA_CATALOGO = (function () {
       categoria: "https://www.syscom.mx/categories/66416?sortBy=precio_mayor_menor&tiene_stock=true&m=energia-solar_modulos-solares&s=30-66409&lv=3",
       impresion: "Impresión «Categorías - Módulos Solares» compartida por el profesor, 16 nov 2026, 22:31",
       excluidos: "La categoría también lista 2 conectores (LONGI PVLR5 y EPCOM EPL-01), que no son módulos.",
-      precios: "Precios: cotización de SYSCOM folio 576-8393012/26 del 1 de diciembre de 2026 (precios de cuenta en MXN sin IVA, con descuentos de distribuidor; vigencia de 1 día, sujetos a cambio). Cubre 22 de los 26 productos. Para los otros 4 se usa una referencia pública (precio al público de una tienda en línea, con IVA, consultado el 1 de diciembre de 2026), marcada como estimación. El vendedor puede sustituir cualquier precio en la ficha del producto."
+      precios: "Precios: cotización de SYSCOM folio 576-8393012/26 del 1 de diciembre de 2026 (precios de cuenta en MXN sin IVA, con descuentos de distribuidor, consultados el 1 de diciembre de 2026; SYSCOM indica que pueden cambiar sin previo aviso). El catálogo incluye solo los 22 productos que tienen precio en esa cotización: se retiraron los que no tenían precio de SYSCOM. El vendedor puede sustituir cualquier precio en la ficha del producto."
     }
   };
 })();
@@ -4308,7 +4304,8 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
 
-  var modelos = [modeloEscuela(), modeloHogar(), modeloEmpresa(), modeloOtros()];
+  function modeloEjemplo() { var mo = modeloEscuela(); mo.id = "ejemplo"; mo.nombre = "Ejemplo precargado · Secundaria"; return mo; }
+  var modelos = [modeloEscuela(), modeloHogar(), modeloEmpresa(), modeloOtros(), modeloEjemplo()];
   var botones = Array.prototype.slice.call(vista.querySelectorAll(".cz-tipo"));
   modelos.forEach(function (mo, i) {
     mo.boton = botones[i]; mo.caja = botones[i].querySelector(".cz-lienzo");
@@ -4483,12 +4480,13 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   /* ---------- Datos del cotizador ---------- */
   var CLAVE = "albavolt.cotizador.v1";
   // Valores sugeridos de MXN/kWh por tipo de cliente (referencias de noviembre de 2026; ver nota en pantalla)
-  var TARIFA = { escuela: "3.60", hogar: "4.07", empresa: "3.60", otros: "3.60" };
+  var TARIFA = { escuela: "3.60", hogar: "4.07", empresa: "3.60", otros: "3.60", ejemplo: "3.60" };
   var TARIFA_NOTA = {
     escuela: "Valor sugerido para una escuela: 3.60 MXN/kWh (tarifa PDBT, promedio nacional).",
     hogar: "Valor sugerido para un hogar: 4.07 MXN/kWh (tarifa 1, escalón excedente). Si el recibo dice DAC, usa el botón de alto consumo.",
     empresa: "Valor sugerido para una empresa: 3.60 MXN/kWh (tarifa PDBT, promedio nacional).",
-    otros: "Valor sugerido: 3.60 MXN/kWh (tarifa PDBT, promedio nacional)."
+    otros: "Valor sugerido: 3.60 MXN/kWh (tarifa PDBT, promedio nacional).",
+    ejemplo: "Ejemplo precargado: 3.60 MXN/kWh (tarifa PDBT, promedio nacional). Cambia cualquier dato para ver cómo se actualizan los resultados."
   };
   function aparatoNuevo() { return { nombre: "", cantidad: "", potencia: "", unidad: "W", horas: "" }; }
   function estadoNuevo() { return { tipo: null, aparatos: [aparatoNuevo()], baterias: null, autonomia: "", area: "", tarifa: "", tarifaFija: false, cat: null, zona: null }; }
@@ -4664,13 +4662,43 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   function elegir(i) {
     if (sel != null || ocupado) return;
     var mo = modelos[i];
-    sel = i; ocupado = true; estado.tipo = mo.id; guardar();
+    sel = i; ocupado = true; estado.tipo = mo.id;
+    if (mo.id === "ejemplo") cargarEjemplo();
+    guardar();
     vista.classList.add("eligiendo"); mo.boton.classList.add("elegido");
     modelos.forEach(function (o, k) { if (k !== i) tw(o, "fund", 1, 450); });
     if (reducido || !gl) { mo.tPan = -1e7; mo.panFinal = false; mo.enc = 1; zoom.v = 1; mo.pitch = .42; mostrarNecesidades(true); return; }
     despues(170, function () { rayo(mo); mo.tPan = performance.now(); mo.panFinal = false; tw(mo, "enc", 1, 950, 0, parpadeo); });
     despues(1250, function () { vista.classList.add("acercando"); tw(zoom, "v", 1, 1300); tw(mo, "pitch", .42, 1300); });
     despues(2300, function () { mostrarNecesidades(true); });
+  }
+  /* Ejemplo precargado: secundaria mediana de 12 aulas, turno matutino, en Sinaloa.
+     Datos de demostración (supuestos), no de un recibo real. El sistema queda interconectado a la red;
+     para probar el banco de baterías basta con responder «Sí» y elegir un inversor con baterías. */
+  var EJEMPLO = {
+    aparatos: [
+      ["Luminarias LED de aulas (12 aulas × 8)", 96, 18, 7],
+      ["Luminarias LED de pasillos y oficinas", 24, 18, 8],
+      ["Ventiladores de techo (12 aulas × 2 + 6)", 30, 75, 6],
+      ["Proyectores de aula", 12, 250, 3],
+      ["Computadoras del centro de cómputo", 20, 120, 3],
+      ["Computadoras administrativas", 6, 120, 8],
+      ["Minisplit de la dirección (1 ton)", 1, 1200, 5],
+      ["Refrigerador de la cooperativa", 1, 150, 24],
+      ["Bomba de agua (1 HP)", 1, 750, 2],
+      ["Copiadora", 1, 400, 2]
+    ],
+    baterias: false, autonomia: "", area: "100", tarifa: "3.60", zona: "SIN",
+    cat: { panel: "LR772HVH645M", inversor: "MIN10000TLX2", bateria: null, yaInversor: false, precios: {} }
+  };
+  function cargarEjemplo() {
+    var x = EJEMPLO, tipo = estado.tipo;
+    estado = estadoNuevo(); estado.tipo = tipo;
+    estado.aparatos = x.aparatos.map(function (a) { return { nombre: a[0], cantidad: String(a[1]), potencia: String(a[2]), unidad: "W", horas: String(a[3]) }; });
+    estado.baterias = x.baterias; estado.autonomia = x.autonomia; estado.area = x.area;
+    estado.tarifa = x.tarifa; estado.tarifaFija = true; estado.zona = x.zona;
+    estado.cat = JSON.parse(JSON.stringify(x.cat));
+    volcar();
   }
   function cambiarTipo() {
     if (sel == null || ocupado) return;
@@ -4969,7 +4997,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     if (p.notas && p.notas.length) { d.appendChild(el("h4", null, "Notas sobre los datos")); var ul = el("ul"); p.notas.forEach(function (t) { ul.appendChild(el("li", null, t)); }); d.appendChild(ul); }
     d.appendChild(el("h4", null, "Precio"));
     if (p.cot) {
-      d.appendChild(el("p", null, "Cotización SYSCOM folio " + COT.folio + " del " + fecha(COT.fecha) + ": precio de lista " + mxn(p.cot.lista) + "; precio unitario con descuentos " + mxn(p.cot.precio) + " sin IVA (" + mxn(p.cot.precio * 1.16) + " con IVA del 16 %, cálculo). Vigente hasta el " + fecha(COT.vence) + "."));
+      d.appendChild(el("p", null, "Cotización SYSCOM folio " + COT.folio + " del " + fecha(COT.fecha) + ": precio de lista " + mxn(p.cot.lista) + "; precio unitario con descuentos " + mxn(p.cot.precio) + " sin IVA (" + mxn(p.cot.precio * 1.16) + " con IVA del 16 %, cálculo). Precio consultado el " + fecha(COT.fecha) + "; SYSCOM indica que puede cambiar sin previo aviso."));
       var cu = costoUnit(p); if (cu && !(S().precios[p.id])) d.appendChild(el("p", null, "Costo por capacidad: " + fmt(cu.v, cu.u === "MXN/kWh" ? 0 : 2) + " " + cu.u + " sin IVA (cálculo)."));
     } else if (p.ref) {
       var rp = el("p"); rp.textContent = "Referencia pública: " + mxn(p.ref.precio) + (p.ref.iva === true ? " con IVA" : p.ref.iva === false ? " sin IVA" : "") + ", " + p.ref.fuente + ", consulta del " + fecha(p.ref.fecha) + ". " + (p.ref.nota || "") + " ";
@@ -5517,10 +5545,16 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
       v("Voltaje de operación de la cadena en calor (" + SUP.tcel + " °C)", f1(cfg.ns * R.vmpCal) + " V", "≥ " + f0(I.e.mpptMin) + " V", cfg.ns * R.vmpCal >= I.e.mpptMin);
       v("Voltaje de operación de la cadena (25 °C)", f1(cfg.ns * P.e.vmp) + " V", f0(I.e.mpptMin) + "–" + f0(I.e.mpptMax) + " V", cfg.ns * P.e.vmp >= I.e.mpptMin && cfg.ns * P.e.vmp <= I.e.mpptMax);
       if (I.e.iscMppt != null && P.e.isc != null) v("Corriente de cortocircuito por MPPT", f2(P.e.isc * cadPorMppt) + " A", "≤ " + f0(I.e.iscMppt) + " A", P.e.isc * cadPorMppt <= I.e.iscMppt);
+      else if (P.e.isc != null && I.e.pfvMax && I.e.mpptMin) {
+        // Ni SYSCOM ni el fabricante publican el límite: referencia calculada con la potencia FV máxima en el voltaje MPPT más bajo
+        var iRef = I.e.pfvMax / I.e.mpptMin;
+        v("Corriente de cortocircuito por entrada FV", f2(P.e.isc * cadPorMppt) + " A", "≤ " + f1(iRef) + " A (calculado)", P.e.isc * cadPorMppt <= iRef, "Límite calculado: potencia FV máxima ÷ voltaje MPPT mínimo = " + f0(I.e.pfvMax) + " W ÷ " + f0(I.e.mpptMin) + " V; el fabricante no publica la corriente máxima de entrada");
+      }
       else v("Corriente de cortocircuito por MPPT", P.e.isc != null ? f2(P.e.isc * cadPorMppt) + " A" : "No publicada", "No publicada", null, "SYSCOM no publica el dato necesario.");
       if (I.e.iMppt != null && P.e.imp != null) v("Corriente de operación por MPPT", f2(P.e.imp * cadPorMppt) + " A", "≤ " + f0(I.e.iMppt) + " A", P.e.imp * cadPorMppt <= I.e.iMppt);
       v("Potencia del arreglo frente a la potencia FV máxima del inversor", f2(R.kWp) + " kWp", "≤ " + f2(I.e.pfvMax / 1000) + " kWp", R.kWp * 1000 <= I.e.pfvMax);
-      v("Potencia de los aparatos frente a la salida del inversor", f2(R.kWpico) + " kW", "≤ " + f2(I.e.pac / 1000) + " kW", R.kWpico * 1000 <= I.e.pac, "Suma de todos los aparatos encendidos a la vez (caso más exigente).");
+      if (I.baterias) v("Potencia de los aparatos frente a la salida del inversor", f2(R.kWpico) + " kW", "≤ " + f2(I.e.pac / 1000) + " kW", R.kWpico * 1000 <= I.e.pac, "Suma de todos los aparatos encendidos a la vez (caso más exigente).");
+      else aviso("info", "Inversor de interconexión: con todos los aparatos encendidos (" + f2(R.kWpico) + " kW) la red de CFE aporta lo que el inversor (" + f2(I.e.pac / 1000) + " kW) no entrega, así que su potencia de salida no limita los aparatos.");
       if (P.e.fusible != null && I.e.iscMppt != null && cadPorMppt > 2) v("Fusible máximo en serie del módulo", f0(P.e.fusible) + " A", "Requerido con más de 2 cadenas en paralelo", null, "Instalar fusibles por cadena.");
       R.val.forEach(function (x) { if (x.ok === false) aviso("alto", "Validación eléctrica no cumplida: " + x.c.toLowerCase() + " (" + x.v + "; límite " + x.l + ")."); });
     }
@@ -5536,6 +5570,9 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
         R.dodUsado = dod; R.dodSupuesto = B.e.dod == null;
         R.eUtilBat = B.e.kwh * dod / 100 * SUP.etaBat;
         R.nb = Math.max(1, Math.ceil(R.eAut / R.eUtilBat));
+        // Autonomía que realmente da el banco elegido (se redondea hacia arriba al número entero de baterías)
+        R.autReal = R.dia > 0 ? R.nb * R.eUtilBat / (R.dia / 24) : 0;
+        R.autPico = R.kWpico > 0 ? R.nb * R.eUtilBat / R.kWpico : 0;
         R.iPico = R.kWpico * 1000 / B.e.vnom;
         var invBat = I ? I.baterias : null;
         v("Inversor compatible con baterías", I ? (I.baterias ? "Sí, " + I.e.vbat + " V nominales" : "No") : "Inversor no elegido", "Batería de " + f1(B.e.vnom) + " V (clase 48 V)", I ? !!(I.baterias && I.e.vbat === 48) : null);
@@ -5584,7 +5621,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     if (R.preciosRef.length) aviso("medio", "Precio estimado de " + R.preciosRef.map(function (it) { return it.modelo + " (" + it.fuente + ")"; }).join(", ") + ": no viene en la cotización de SYSCOM. Es un precio al público con IVA tomado de internet; confirmar con SYSCOM.");
     if (falta.length) aviso("alto", "Faltan precios de " + falta.join(", ") + ": no aparecen en la cotización SYSCOM" + (COT ? " " + COT.folio : "") + ". Pide su precio al proveedor y captúralo en el catálogo (paso 3, botón \"Ficha técnica\") para completar la inversión y el tiempo de recuperación.");
     if (items.length && !falta.length && !R.extra) aviso("medio", "La inversión considera solo los equipos cotizados: no incluye estructura de montaje, cableado, protecciones, mano de obra, trámites ante CFE ni envío, así que el tiempo de recuperación real será mayor. Captura esos costos en el paso 3 (Instalación, estructura y materiales).");
-    if (R.preciosCot && COT) aviso("info", "Precios de la cotización SYSCOM " + COT.folio + " (" + COT.fecha.split("-").reverse().join("/") + "), con vigencia hasta el " + COT.vence.split("-").reverse().join("/") + ": confirmar con SYSCOM antes de presentar la propuesta.");
+    if (R.preciosCot && COT) aviso("info", "Precios de la cotización SYSCOM " + COT.folio + ", consultados el " + COT.fecha.split("-").reverse().join("/") + ". SYSCOM indica que pueden cambiar sin previo aviso: confirmar con SYSCOM antes de presentar la propuesta.");
     if (R.economia) {
       var acum = -R.total, flujo = [acum], pay = null, sum = 0;
       for (var y = 1; y <= SUP.vida; y++) {
@@ -5608,6 +5645,8 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
      2) HOJAS DEL REPORTE (canvas A4 a 150 ppp)
      ========================================================= */
   var W = 1240, H = 1754, M = 104;
+  // Alumno responsable del desarrollo (aparece en la portada y en los avisos legales)
+  var AUTOR = { nombre: "Diego Alfonso Avila Barraza", matricula: "A01742605" };
   var AZ = "#0C1D3A", ORO = "#D8AF3E", ORO_C = "#EBCD6F", ORO_P = "#8F6618", HU = "#F5F1E8", GR = "#5B6B85";
   function FT(t, p) { return (p || 600) + " " + t + "px \"Cormorant Garamond\", Georgia, \"Times New Roman\", serif"; }
   function FX(t, p) { return (p || 400) + " " + t + "px \"Jost\", \"Segoe UI\", Arial, sans-serif"; }
@@ -5625,7 +5664,14 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     var out = [];
     String(txt).split("\n").forEach(function (par) {
       var pal = par.split(" "), l = "";
-      pal.forEach(function (w) { var t = l ? l + " " + w : w; if (c.measureText(t).width > maxW && l) { out.push(l); l = w; } else l = t; });
+      pal.forEach(function (w) {
+        var t = l ? l + " " + w : w;
+        if (c.measureText(t).width > maxW && l) { out.push(l); l = w; } else l = t;
+        while (c.measureText(l).width > maxW && l.length > 1) { // palabra sin espacios (p. ej. una liga) más ancha que el renglón
+          var k = l.length; while (k > 1 && c.measureText(l.slice(0, k)).width > maxW) k--;
+          out.push(l.slice(0, k)); l = l.slice(k);
+        }
+      });
       out.push(l);
     });
     return out;
@@ -5635,7 +5681,10 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     lineas(c, txt, maxW).forEach(function (l) { c.fillText(l, x, y); y += lh; });
     return y;
   }
-  function nueva(titulo, n, total) {
+  /* Hojas del documento: cada hoja nueva se agrega aquí y, al final, se numeran todas.
+     Si un bloque no cabe antes del pie, se abre una hoja de continuación con el mismo título. */
+  var HOJAS = [], LIM = H - 116;
+  function nueva(titulo, cont) {
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var c = cv.getContext("2d");
     c.fillStyle = HU; c.fillRect(0, 0, W, H);
@@ -5646,32 +5695,59 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     c.font = FX(16); c.fillStyle = ORO_C; c.fillText("Alba Volt · subsidiaria de Photon Labs S.A. de C.V.", W - M, 92);
     c.textAlign = "left";
     c.fillStyle = grad(c, 0, 0, W, 0); c.fillRect(0, 128, W, 4);
-    // pie
+    // pie (el número de página se escribe al final, cuando ya se sabe el total)
     c.fillStyle = ORO_P; c.fillRect(M, H - 92, W - 2 * M, 1.5);
     c.font = FX(15); c.fillStyle = GR;
     c.fillText("Alba Volt · Ingeniería que amanece · Cotización preliminar, no es un proyecto ejecutivo.", M, H - 60);
-    c.textAlign = "right"; c.fillText("Página " + n + " de " + total, W - M, H - 60); c.textAlign = "left";
     var y = 214;
     if (titulo) {
-      c.font = FT(58); c.fillStyle = AZ; c.fillText(titulo, M, y);
-      c.fillStyle = grad(c, M, 0, M + 140, 0); c.fillRect(M, y + 20, 140, 3);
-      y += 78;
+      c.font = FT(cont ? 46 : 58); c.fillStyle = AZ; c.fillText(titulo + (cont ? " (continuación)" : ""), M, cont ? y - 8 : y);
+      c.fillStyle = grad(c, M, 0, M + 140, 0); c.fillRect(M, (cont ? y - 8 : y) + 20, 140, 3);
+      y += cont ? 60 : 78;
     }
-    return { cv: cv, c: c, y: y };
+    HOJAS.push(cv);
+    return { cv: cv, c: c, y: y, titulo: titulo };
   }
-  function sub(h, t) { h.y += 64; h.c.font = FT(34); h.c.fillStyle = AZ; h.c.fillText(t, M, h.y); h.y += 6; }
-  function texto(h, t, o) { o = o || {}; var lh = o.lh || 32; h.y = parrafo(h.c, t, o.x || M, h.y + (o.antes || 30), o.w || W - 2 * M, FX(o.t || 21, o.p), o.color || AZ, lh) - lh + 10; }
+  // Garantiza "alto" px libres antes del pie; si no caben, continúa en una hoja nueva.
+  function espacio(h, alto) {
+    if (h.y + alto <= LIM) return false;
+    var n = nueva(h.titulo, true); h.cv = n.cv; h.c = n.c; h.y = n.y;
+    return true;
+  }
+  function numerar() {
+    var N = HOJAS.length;
+    HOJAS.forEach(function (cv, i) {
+      var c = cv.getContext("2d"); c.font = FX(i ? 15 : 16);
+      if (i === 0) { c.textAlign = "center"; c.fillStyle = "rgba(245,241,232,.7)"; c.fillText("Alba Volt · subsidiaria de Photon Labs S.A. de C.V. · Página 1 de " + N, W / 2, H - 70); }
+      else { c.textAlign = "right"; c.fillStyle = GR; c.fillText("Página " + (i + 1) + " de " + N, W - M, H - 60); }
+      c.textAlign = "left";
+    });
+  }
+  function sub(h, t, reserva) { espacio(h, 64 + (reserva || 130)); h.y += 64; h.c.font = FT(34); h.c.fillStyle = AZ; h.c.fillText(t, M, h.y); h.y += 6; }
+  function texto(h, t, o) {
+    o = o || {}; var lh = o.lh || 32, font = FX(o.t || 21, o.p), w = o.w || W - 2 * M;
+    h.c.font = font; var n = lineas(h.c, t, w).length;
+    espacio(h, (o.antes || 30) + n * lh);
+    h.y = parrafo(h.c, t, o.x || M, h.y + (o.antes || 30), w, font, o.color || AZ, lh) - lh + 10;
+  }
   function tabla(h, cols, filas, o) {
-    o = o || {}; var c = h.c, x0 = M, y = h.y + 18, anchoT = W - 2 * M, fila = o.fila || 44;
+    o = o || {}; var anchoT = W - 2 * M, fila = o.fila || 44, x0 = M;
     var tot = cols.reduce(function (a, k) { return a + k.w; }, 0), xs = [], acc = x0;
     cols.forEach(function (k) { xs.push(acc); acc += k.w / tot * anchoT; });
-    c.fillStyle = AZ; c.fillRect(x0, y, anchoT, fila);
-    c.font = FX(16, 600); c.fillStyle = HU;
-    cols.forEach(function (k, i) { var ww = k.w / tot * anchoT; c.textAlign = k.al === "r" ? "right" : "left"; c.fillText(k.t.toUpperCase(), k.al === "r" ? xs[i] + ww - 14 : xs[i] + 14, y + fila / 2 + 6); });
-    y += fila;
+    function cabeza() {
+      var c = h.c, y = h.y + 18;
+      c.fillStyle = AZ; c.fillRect(x0, y, anchoT, fila);
+      c.font = FX(16, 600); c.fillStyle = HU;
+      cols.forEach(function (k, i) { var ww = k.w / tot * anchoT; c.textAlign = k.al === "r" ? "right" : "left"; c.fillText(k.t.toUpperCase(), k.al === "r" ? xs[i] + ww - 14 : xs[i] + 14, y + fila / 2 + 6); });
+      c.textAlign = "left";
+      return y + fila;
+    }
+    espacio(h, 18 + fila + Math.min(3, filas.length) * fila);
+    var y = cabeza();
     filas.forEach(function (f, ri) {
-      var alto = fila, wrapped = cols.map(function (k, i) { c.font = FX(o.tl || 18, f.neg ? 600 : 400); var ww = k.w / tot * anchoT - 28; return lineas(c, f.v[i] == null ? "—" : String(f.v[i]), ww); });
+      var c = h.c, alto = fila, wrapped = cols.map(function (k, i) { c.font = FX(o.tl || 18, f.neg ? 600 : 400); var ww = k.w / tot * anchoT - 28; return lineas(c, f.v[i] == null ? "—" : String(f.v[i]), ww); });
       wrapped.forEach(function (ls) { alto = Math.max(alto, 18 + ls.length * 25); });
+      if (y + alto > LIM) { h.y = y; espacio(h, LIM); y = cabeza(); c = h.c; }
       c.fillStyle = ri % 2 ? "#FFFFFF" : "#FBF8F1"; if (f.neg) c.fillStyle = "#EFE7D3"; c.fillRect(x0, y, anchoT, alto);
       wrapped.forEach(function (ls, i) {
         var k = cols[i], ww = k.w / tot * anchoT;
@@ -5683,8 +5759,9 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     });
     h.y = y + 8;
   }
-  function etiqueta(h, t) { var c = h.c; c.font = FX(14, 600); var w = c.measureText(t.toUpperCase()).width + 30; h.y += 14; c.strokeStyle = ORO_P; c.lineWidth = 1.5; c.beginPath(); c.roundRect ? c.roundRect(M, h.y, w, 30, 15) : c.rect(M, h.y, w, 30); c.stroke(); c.fillStyle = ORO_P; c.fillText(t.toUpperCase(), M + 15, h.y + 20); h.y += 34; }
+  function etiqueta(h, t) { espacio(h, 50); var c = h.c; c.font = FX(14, 600); var w = c.measureText(t.toUpperCase()).width + 30; h.y += 14; c.strokeStyle = ORO_P; c.lineWidth = 1.5; c.beginPath(); c.roundRect ? c.roundRect(M, h.y, w, 30, 15) : c.rect(M, h.y, w, 30); c.stroke(); c.fillStyle = ORO_P; c.fillText(t.toUpperCase(), M + 15, h.y + 20); h.y += 34; }
   function tarjetas(h, items, cols) {
+    espacio(h, 24 + Math.ceil(items.length / cols) * 168);
     var c = h.c, gap = 18, cw = (W - 2 * M - gap * (cols - 1)) / cols, ch = 150, y = h.y + 24;
     items.forEach(function (it, i) {
       var x = M + (i % cols) * (cw + gap), yy = y + Math.floor(i / cols) * (ch + gap);
@@ -5697,6 +5774,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     h.y = y + Math.ceil(items.length / cols) * (ch + gap) - gap + 10;
   }
   function barras(h, etq, series, o) {
+    espacio(h, 40 + (o.alto || 380) + 80);
     var c = h.c, x0 = M + 70, y0 = h.y + 40, w = W - 2 * M - 80, alto = o.alto || 380, max = 0;
     series.forEach(function (s) { s.d.forEach(function (v) { max = Math.max(max, v); }); });
     max = max > 0 ? max * 1.12 : 1;
@@ -5717,6 +5795,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     h.y = y0 + alto + 80;
   }
   function flujoGraf(h, flujo, altoMax) {
+    espacio(h, 36 + (altoMax || 340) + 100);
     var c = h.c, x0 = M + 90, y0 = h.y + 36, w = W - 2 * M - 100, alto = altoMax || 340;
     // El eje siempre incluye el cero: las barras se dibujan desde la línea de 0, y si todo el
     // flujo es negativo (no se recupera en la vida útil) el cero quedaría fuera de la gráfica.
@@ -5737,6 +5816,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     h.y = y0 + alto + 100;
   }
   function diagrama(h, ns, np) {
+    espacio(h, 26 + Math.min(np, 4) * 92 + (np > 4 ? 30 : 0));
     var c = h.c, y = h.y + 26, maxCols = Math.min(ns, 12), mw = 44, mh = 62, gap = 10;
     var filas = Math.min(np, 4);
     for (var j = 0; j < filas; j++) {
@@ -5792,9 +5872,10 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     return out;
   }
   function construir(R, fecha, folio) {
-    var e = R.e, P = R.P, I = R.I, B = R.B, Z = R.Z, hojas = [], TOT = 9, zona = window.AlbaZona ? window.AlbaZona.nombre(e.zona) : e.zona, tipo = A.tipoNombre();
+    var e = R.e, P = R.P, I = R.I, B = R.B, Z = R.Z, zona = window.AlbaZona ? window.AlbaZona.nombre(e.zona) : e.zona, tipo = A.tipoNombre();
     // ---------- 1. Portada ----------
-    var cv = document.createElement("canvas"); cv.width = W; cv.height = H; var c = cv.getContext("2d");
+    HOJAS = [];
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H; var c = cv.getContext("2d"); HOJAS.push(cv);
     c.fillStyle = AZ; c.fillRect(0, 0, W, H);
     var gl = c.createRadialGradient(W / 2, 470, 10, W / 2, 470, 520); gl.addColorStop(0, "rgba(216,175,62,.22)"); gl.addColorStop(1, "rgba(216,175,62,0)"); c.fillStyle = gl; c.fillRect(0, 0, W, H);
     if (logo) { var lw = 640, lh = lw * logo.height / logo.width; c.drawImage(logo, (W - lw) / 2, 230, lw, lh); }
@@ -5806,15 +5887,16 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     c.font = FT(58); c.fillStyle = HU; c.fillText("Propuesta de sistema fotovoltaico", W / 2, 960);
     c.font = FX(26, 500); c.fillStyle = ORO_C; c.fillText("Cliente: " + tipo + " · Zona: " + zona, W / 2, 1018);
     c.font = FX(21); c.fillStyle = "rgba(245,241,232,.85)"; c.fillText(fecha + " · Folio " + folio, W / 2, 1060);
+    c.font = FX(15, 600); c.fillStyle = ORO; c.fillText("ELABORÓ", W / 2, 1118);
+    c.font = FX(24, 500); c.fillStyle = HU; c.fillText(AUTOR.nombre + " · Matrícula " + AUTOR.matricula, W / 2, 1152);
     c.strokeStyle = ORO; c.lineWidth = 2; c.strokeRect(M + 40, 1220, W - 2 * M - 80, 170);
     c.font = FX(22, 600); c.fillStyle = ORO; c.fillText("COTIZACIÓN PRELIMINAR", W / 2, 1272);
     c.font = FX(20); c.fillStyle = HU;
     lineas(c, "Este documento es una estimación basada en los datos proporcionados por el cliente. No es un proyecto ejecutivo ni está autorizado para construcción.", W - 2 * M - 160).forEach(function (l, i) { c.fillText(l, W / 2, 1316 + i * 30); });
-    c.font = FX(16); c.fillStyle = "rgba(245,241,232,.7)"; c.fillText("Alba Volt · subsidiaria de Photon Labs S.A. de C.V. · Página 1 de " + TOT, W / 2, H - 70);
-    c.textAlign = "left"; hojas.push(cv);
+    c.textAlign = "left";
 
     // ---------- 2. Síntesis ejecutiva ----------
-    var h = nueva("Síntesis ejecutiva", 2, TOT);
+    var h = nueva("Síntesis ejecutiva");
     texto(h, "Con los datos ingresados, el lugar (" + tipo.toLowerCase() + " en " + zona + ") consume en promedio " + f1(R.dia) + " kWh al día. Proponemos " + R.n + " módulos " + P.marca + " " + P.modelo + (I ? " con un inversor " + I.marca + " " + I.modelo : "") + (B && R.nb ? " y " + R.nb + " baterías " + B.marca + " " + B.modelo : "") + ". El sistema cubriría aproximadamente el " + f0(R.cobertura * 100) + " % del consumo anual.", { t: 23, lh: 36 });
     texto(h, "Un kilowatt (kW) mide potencia: cuánta energía se usa en un instante. Un kilowatt-hora (kWh) mide energía: lo que cobra CFE en el recibo.", { t: 18, color: GR, lh: 28, antes: 26 });
     tarjetas(h, [
@@ -5822,32 +5904,30 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
       ["Cobertura", f0(R.cobertura * 100) + " %", "del consumo anual"], ["Generación", f0(R.genAnual) + " kWh", "estimada al año"],
       ["Inversión", R.economia ? mxn(R.total) : "Pendiente", R.economia ? (R.extra ? "con IVA, equipos e instalación" : "con IVA, solo equipos") : "faltan precios"], ["Ahorro", R.economia || R.ahorroAnual > 0 ? mxn(R.ahorroAnual) : "—", "estimado al año"],
       ["Recuperación", R.economia && R.payback != null ? f1(R.payback) + " años" : "Pendiente", R.economia ? (R.extra ? "con degradación de módulos" : "solo equipos, sin instalación") : "requiere precios"], ["HSP de la zona", f2(Z.anual), "kWh/m² al día · NASA POWER"]
-    ], 2);
+    ].concat(B && R.nb ? [["Baterías", R.nb + " × " + f2(B.e.kwh) + " kWh", f2(R.nb * R.eUtilBat) + " kWh útiles"], ["Autonomía real", f1(R.autReal) + " h", "con el consumo promedio (pedida: " + f1(R.aut) + " h)"]] : []), B && R.nb ? 3 : 2);
     sub(h, "Puntos a revisar");
     var altos = R.avisos.filter(function (a) { return a.nivel !== "info"; });
-    if (!altos.length) texto(h, "Con los datos ingresados no se detectaron incompatibilidades. Revisa los supuestos de la página 8.", { t: 19, lh: 30 });
+    if (!altos.length) texto(h, "Con los datos ingresados no se detectaron incompatibilidades. Revisa la sección «Supuestos, limitaciones y avisos».", { t: 19, lh: 30 });
     altos.slice(0, 6).forEach(function (a) { texto(h, "•  " + a.t, { t: 19, lh: 29, antes: 30 }); });
-    if (altos.length > 6) texto(h, "…y " + (altos.length - 6) + " avisos más en la página 8.", { t: 18, color: GR });
-    hojas.push(h.cv);
+    if (altos.length > 6) texto(h, "…y " + (altos.length - 6) + " avisos más en la sección «Supuestos, limitaciones y avisos».", { t: 18, color: GR });
 
     // ---------- 3. Análisis del consumo ----------
-    h = nueva("Análisis del consumo", 3, TOT);
+    h = nueva("Análisis del consumo");
     texto(h, "La potencia de cada aparato por la cantidad y las horas de uso da la energía diaria: energía (kWh/día) = cantidad × potencia (kW) × horas.", { t: 19, lh: 30, color: GR });
-    var filasAp = R.aparatos.slice(0, 14).map(function (a) { return { v: [a.nombre, f0(a.c), fmt(a.w, a.w % 1 ? 1 : 0) + " W", fmt(a.h, a.h % 1 ? 1 : 0) + " h", f2(a.kw) + " kW", f2(a.kwh) + " kWh"] }; });
-    if (R.aparatos.length > 14) filasAp.push({ v: ["… y " + (R.aparatos.length - 14) + " aparatos más", "", "", "", "", ""] });
+    var filasAp = R.aparatos.map(function (a) { return { v: [a.nombre, f0(a.c), fmt(a.w, a.w % 1 ? 1 : 0) + " W", fmt(a.h, a.h % 1 ? 1 : 0) + " h", f2(a.kw) + " kW", f2(a.kwh) + " kWh"] }; });
     filasAp.push({ neg: true, v: ["Total", "", "", "", f2(R.kWpico) + " kW", f2(R.dia) + " kWh"] });
     tabla(h, [{ t: "Aparato", w: 3 }, { t: "Cant.", w: 1, al: "r" }, { t: "Potencia", w: 1.4, al: "r" }, { t: "Uso diario", w: 1.4, al: "r" }, { t: "Potencia total", w: 1.7, al: "r" }, { t: "Energía diaria", w: 1.8, al: "r" }], filasAp, { tl: 17, fila: 40 });
     tarjetas(h, [["Potencia máxima", f2(R.kWpico) + " kW", "todo encendido a la vez"], ["Energía diaria", f1(R.dia) + " kWh", "promedio"], ["Energía mensual", f0(R.mes30) + " kWh", "30 días · " + f0(R.anual) + " kWh/año"]], 3);
     var top = R.aparatos.slice().sort(function (a, b) { return b.kwh - a.kwh; }).slice(0, 8);
     if (top.length) {
-      sub(h, "¿Qué aparatos consumen más?");
-      barras(h, top.map(function (a) { return a.nombre.length > 11 ? a.nombre.slice(0, 10) + "…" : a.nombre; }), [{ n: "Energía diaria (kWh/día)", d: top.map(function (a) { return a.kwh; }), color: ORO }], { eje: "kWh/día", alto: Math.min(300, H - 260 - h.y - 120) });
+      var altoB = Math.max(200, Math.min(300, LIM - h.y - 64 - 40 - 80 - 70));
+      sub(h, "¿Qué aparatos consumen más?", 40 + altoB + 80);
+      barras(h, top.map(function (a) { return a.nombre.length > 11 ? a.nombre.slice(0, 10) + "…" : a.nombre; }), [{ n: "Energía diaria (kWh/día)", d: top.map(function (a) { return a.kwh; }), color: ORO }], { eje: "kWh/día", alto: altoB });
     }
     texto(h, "Costo actual estimado de esta energía: " + mxn(R.costoActualAnual / 12) + " al mes, con " + f2(R.tarifa) + " MXN/kWh (tarifa ingresada).", { t: 19, lh: 30, antes: 10 });
-    hojas.push(h.cv);
 
     // ---------- 4. Sistema recomendado y conexión ----------
-    h = nueva("Sistema fotovoltaico recomendado", 4, TOT);
+    h = nueva("Sistema fotovoltaico recomendado");
     var eq = [{ v: ["Módulo solar", P.marca + " " + P.modelo, R.n + " pzas", f0(P.e.pmax) + " W c/u · " + f2(R.kWp) + " kWp en total"] }];
     if (I) eq.push({ v: ["Inversor", I.marca + " " + I.modelo, "1 pza", f1(I.e.pac / 1000) + " kW CA · " + I.e.vac + " Vca · MPPT " + f0(I.e.mpptMin) + "–" + f0(I.e.mpptMax) + " V"] });
     else eq.push({ v: ["Inversor", e.cat && e.cat.yaInversor ? "Existente del cliente" : "No elegido", "—", "Compatibilidad no verificable"] });
@@ -5867,20 +5947,18 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     var valFv = R.val.slice(0, R.valBat), valBat = R.val.slice(R.valBat);
     if (valFv.length) tabla(h, [{ t: "Criterio", w: 4 }, { t: "Sistema", w: 1.6, al: "r" }, { t: "Límite del equipo", w: 2.2, al: "r" }, { t: "Resultado", w: 1.3 }], filasVal(valFv), { tl: 16, fila: 40 });
     if (!valFv.length) texto(h, "No se pudo validar la compatibilidad eléctrica: " + (R.cfg.motivo ? R.cfg.motivo.charAt(0).toLowerCase() + R.cfg.motivo.slice(1) : "faltan datos del inversor o del módulo.") + " Para validarla se necesita un inversor del catálogo y el Voc, Vmp e Isc del módulo.", { t: 19, lh: 30 });
-    hojas.push(h.cv);
 
     // ---------- 5. Por qué esta conexión (serie o paralelo) ----------
-    h = nueva("¿Por qué esta conexión?", 5, TOT);
+    h = nueva("¿Por qué esta conexión?");
     texto(h, "La regla: en serie se suman los voltajes de los módulos y la corriente se queda igual; en paralelo se suman las corrientes y el voltaje se queda igual. La elección no es de gusto: la deciden los límites del inversor.", { t: 20, lh: 31, antes: 10 });
     porQue(R).forEach(function (b) {
       sub(h, b.t);
       b.p.forEach(function (t, i) { texto(h, t, { t: 19, lh: 29, antes: i ? 18 : 26 }); });
     });
     texto(h, "Temperaturas de diseño: " + SUP.tmin + " °C para el voltaje en frío y " + SUP.tcel + " °C de celda para el voltaje en calor (supuestos del cotizador).", { t: 16, color: GR, lh: 26, antes: 28 });
-    hojas.push(h.cv);
 
     // ---------- 6. Validación física y colocación ----------
-    h = nueva("Validación física y colocación", 6, TOT);
+    h = nueva("Validación física y colocación");
     tabla(h, [{ t: "Concepto", w: 4 }, { t: "Valor", w: 2, al: "r" }], [
       { v: ["Área de cada módulo (" + f0(P.m.largo) + " × " + f0(P.m.ancho) + " mm)", f2(R.aMod) + " m²"] },
       { v: ["Área por módulo con pasillos y separaciones (× " + f2(SUP.factorArea) + ", supuesto)", f2(R.aReqMod) + " m²"] },
@@ -5902,33 +5980,41 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     if (e.baterias) {
       sub(h, "Banco de baterías");
       if (valBat.length) tabla(h, [{ t: "Criterio", w: 4 }, { t: "Sistema", w: 1.6, al: "r" }, { t: "Límite del equipo", w: 2.2, al: "r" }, { t: "Resultado", w: 1.3 }], filasVal(valBat), { tl: 16, fila: 40 });
-      if (B && R.nb) texto(h, "Energía para " + f1(R.aut) + " h de autonomía (consumo promedio): " + f2(R.eAut) + " kWh. Cada batería aporta " + f2(R.eUtilBat) + " kWh útiles (" + f2(B.e.kwh) + " kWh × " + R.dodUsado + " % de descarga × " + f0(SUP.etaBat * 100) + " % de eficiencia). Se requieren " + R.nb + " baterías " + B.modelo + " conectadas en paralelo a " + f1(B.e.vnom) + " V.", { t: 18, lh: 28 });
+      if (B && R.nb) {
+        texto(h, "Energía para " + f1(R.aut) + " h de autonomía (consumo promedio): " + f2(R.eAut) + " kWh. Cada batería aporta " + f2(R.eUtilBat) + " kWh útiles (" + f2(B.e.kwh) + " kWh × " + R.dodUsado + " % de descarga × " + f0(SUP.etaBat * 100) + " % de eficiencia). Se requieren " + R.nb + " baterías " + B.modelo + " conectadas en paralelo a " + f1(B.e.vnom) + " V.", { t: 18, lh: 28 });
+        tabla(h, [{ t: "Autonomía del banco elegido", w: 4 }, { t: "Valor", w: 2, al: "r" }], [
+          { v: ["Energía útil del banco (" + R.nb + " × " + f2(R.eUtilBat) + " kWh)", f2(R.nb * R.eUtilBat) + " kWh"] },
+          { v: ["Consumo promedio por hora (" + f1(R.dia) + " kWh ÷ 24 h)", f2(R.dia / 24) + " kW"] },
+          { neg: true, v: ["Autonomía real con el consumo promedio", f1(R.autReal) + " h"] },
+          { v: ["Autonomía con todos los aparatos encendidos (" + f2(R.kWpico) + " kW, peor caso)", f1(R.autPico) + " h"] },
+          { v: ["Días completos de respaldo sin sol ni red", f2(R.autReal / 24) + " días"] }
+        ], { tl: 17, fila: 40 });
+        texto(h, "La autonomía real es mayor o igual a la pedida porque se redondea hacia arriba al número entero de baterías. Si se encienden todos los aparatos a la vez, el banco dura menos: ese es el caso más exigente.", { t: 16, color: GR, lh: 26, antes: 16 });
+      }
       else texto(h, "El cliente pidió baterías, pero no se eligió un modelo.", { t: 18, lh: 28 });
     }
-    hojas.push(h.cv);
 
     // ---------- 7. Generación vs consumo ----------
-    h = nueva("Generación frente a consumo", 7, TOT);
+    h = nueva("Generación frente a consumo");
     texto(h, "Energía mensual estimada: generación = kWp × HSP del mes × días × " + f2(SUP.pr) + " (rendimiento del sistema). HSP de NASA POWER para " + zona + ".", { t: 18, lh: 28, color: GR });
     barras(h, MESES, [{ n: "Consumo (kWh)", d: R.cons, color: GR }, { n: "Generación estimada (kWh)", d: R.gen, color: ORO }], { eje: "kWh por mes", alto: 400 });
     tabla(h, [{ t: "Mes", w: 1 }, { t: "HSP", w: 1, al: "r" }, { t: "Consumo", w: 1.6, al: "r" }, { t: "Generación", w: 1.6, al: "r" }, { t: "Cobertura", w: 1.3, al: "r" }],
       MESES.map(function (m, i) { return { v: [m, f2(Z.meses[i]), f0(R.cons[i]) + " kWh", f0(R.gen[i]) + " kWh", f0(R.cons[i] > 0 ? Math.min(1, R.gen[i] / R.cons[i]) * 100 : 0) + " %"] }; })
         .concat([{ neg: true, v: ["Año", f2(Z.anual), f0(R.consAnual) + " kWh", f0(R.genAnual) + " kWh", f0(R.cobertura * 100) + " %"] }]), { tl: 16, fila: 34 });
-    hojas.push(h.cv);
 
     // ---------- 8. Presupuesto y evaluación económica ----------
-    h = nueva("Presupuesto y evaluación económica", 8, TOT);
+    h = nueva("Presupuesto y evaluación económica");
     tabla(h, [{ t: "Concepto", w: 2 }, { t: "Modelo", w: 2.4 }, { t: "Cant.", w: .8, al: "r" }, { t: "Precio unitario", w: 1.8, al: "r" }, { t: "Importe", w: 1.8, al: "r" }],
       R.items.map(function (it) { return { v: [it.concepto, it.modelo, String(it.cant), it.unit == null ? "Pendiente" : mxn(it.unit), it.unit == null ? "Pendiente" : mxn(it.unit * it.cant)] }; })
         .concat([{ v: ["Subtotal sin IVA", "", "", "", mxn(R.subtotal)] }, { v: ["IVA (16 %)", "", "", "", mxn(R.ivaMonto)] }, { neg: true, v: [R.extra ? "Inversión total" : "Inversión total en equipos", "", "", "", mxn(R.total)] }]), { tl: 17 });
-    var fuentePrecios = R.preciosCot && R.cot ? "Precios unitarios de la cotización SYSCOM folio " + R.cot.folio + " del " + R.cot.fecha.split("-").reverse().join("/") + " (precios de cuenta en MXN sin IVA, con descuentos de distribuidor; vigencia de 1 día, sujetos a cambio)" + (R.preciosPropios ? "; los demás, capturados por el vendedor" : "") + "." : R.preciosPropios ? "Precios capturados por el vendedor." : "";
-    if (R.preciosRef.length) fuentePrecios += " Estimación (precio al público en internet, convertido a sin IVA): " + R.preciosRef.map(function (it) { return it.modelo; }).join(", ") + ".";
+    var fuentePrecios = R.preciosCot && R.cot ? "Precios unitarios de la cotización SYSCOM folio " + R.cot.folio + " del " + R.cot.fecha.split("-").reverse().join("/") + " (precios de cuenta en MXN sin IVA, con descuentos de distribuidor, consultados el " + R.cot.fecha.split("-").reverse().join("/") + "; SYSCOM indica que pueden cambiar sin previo aviso)" + (R.preciosPropios ? "; los demás, capturados por el vendedor" : "") + "." : R.preciosPropios ? "Precios capturados por el vendedor." : "";
     texto(h, fuentePrecios + (R.extra ? " La partida de instalación y materiales la capturó el vendedor." : " No incluyen instalación, estructura, cableado, protecciones, trámites ni envío: la recuperación mostrada es solo con equipos."), { t: 16, color: GR, lh: 26, antes: 24 });
     if (R.economia) {
       tarjetas(h, [["Ahorro mensual", mxn(R.ahorroAnual / 12), "promedio estimado"], ["Ahorro anual", mxn(R.ahorroAnual), "primer año"], ["Recuperación", R.payback != null ? f1(R.payback) + " años" : "> " + SUP.vida + " años", R.extra ? "sin degradación: " + f1(R.paybackSimple) + " años" : "solo equipos · sin instalación"],
         ["Ahorro en " + SUP.vida + " años", mxn(R.ahorroVida), "con " + f1(SUP.degr) + " %/año de degradación"], ["Beneficio neto", mxn(R.ahorroVida - R.total), "ahorro − inversión"], ["Beneficio / costo", f2(R.bc), "por cada peso invertido"]], 3);
-      sub(h, "Flujo de retorno acumulado");
-      flujoGraf(h, R.flujo, Math.max(180, Math.min(340, H - 92 - h.y - 36 - 100 - 210)));
+      var altoF = Math.max(200, Math.min(320, LIM - h.y - 64 - 36 - 100 - 150));
+      sub(h, "Flujo de retorno acumulado", 36 + altoF + 100);
+      flujoGraf(h, R.flujo, altoF);
       texto(h, "Rentabilidad: con estos supuestos, cada peso invertido regresaría " + f2(R.bc) + " pesos en " + SUP.vida + " años y la inversión se recuperaría en " + (R.payback != null ? "unos " + f1(R.payback) + " años" : "más de " + SUP.vida + " años") + ". Son estimaciones; no son ahorros garantizados.", { t: 18, lh: 28, antes: 10 });
       if (R.costoKwh != null) texto(h, "Costo de cada kWh solar aprovechado: " + mxn(R.costoKwh) + " (inversión con IVA ÷ " + f0(R.eVida) + " kWh aprovechados en " + SUP.vida + " años), frente a " + f2(R.tarifa) + " MXN/kWh de la tarifa ingresada. Inversión por kWp: " + (R.costoKwp != null ? mxn(R.costoKwp) : "—") + " con IVA" + (R.extra ? "" : ", solo equipos") + ". Cálculos sin financiamiento ni mantenimiento.", { t: 16, color: GR, lh: 26, antes: 14 });
     } else {
@@ -5936,29 +6022,96 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
       texto(h, "Para calcular el tiempo de recuperación faltan los precios de: " + (R.faltanPrecios.join(", ") || "los equipos") + ". Captúralos en la ficha de cada producto del catálogo y vuelve a generar el reporte.", { t: 19, lh: 30 });
       texto(h, "Ahorro anual estimado con la tarifa ingresada (" + f2(R.tarifa) + " MXN/kWh): " + mxn(R.ahorroAnual) + ".", { t: 19, lh: 30 });
     }
-    hojas.push(h.cv);
 
     // ---------- 9. Supuestos, limitaciones y avisos legales ----------
-    h = nueva("Supuestos, limitaciones y avisos", 9, TOT);
+    h = nueva("Supuestos, limitaciones y avisos");
     sub(h, "Supuestos del cálculo");
     ["Rendimiento global del sistema de " + f0(SUP.pr * 100) + " % (pérdidas por temperatura, cableado, inversor y suciedad).",
       "Mes de 30 días para el consumo mensual del resumen; días reales de cada mes para la comparación mensual.",
       "Voltajes corregidos por temperatura con celdas a " + SUP.tmin + " °C (frío) y " + SUP.tcel + " °C (calor); coeficiente de " + f2(SUP.coefDef) + " %/°C cuando SYSCOM no lo publica.",
       "Área por módulo multiplicada por " + f2(SUP.factorArea) + " para pasillos y separaciones.",
-      "Baterías: autonomía calculada con el consumo promedio; descarga de " + SUP.dodDef + " % cuando el fabricante no la publica; eficiencia del ciclo de " + f0(SUP.etaBat * 100) + " %.",
+      "Baterías: autonomía calculada con el consumo promedio (y, como peor caso, con todos los aparatos encendidos); descarga de " + SUP.dodDef + " % cuando el fabricante no la publica; eficiencia del ciclo de " + f0(SUP.etaBat * 100) + " %.",
       "Ahorro: solo se cuenta la energía generada que el lugar consume cada mes; los excedentes no se valoran. Tarifa constante, sin inflación. Degradación de módulos de " + f1(SUP.degr) + " %/año.",
       "Inversión: precios de equipos " + (R.preciosCot && R.cot ? "de la cotización SYSCOM " + R.cot.folio : "capturados") + " más IVA del 16 %" + (R.extra ? ", más " + mxn(R.extra) + " sin IVA de instalación y materiales capturados por el vendedor." : "; sin instalación ni materiales.")].forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
     sub(h, "Avisos y limitaciones de esta cotización");
     var lista = R.avisos.length ? R.avisos.map(function (a) { return a.t; }) : ["Sin avisos adicionales con los datos ingresados."];
-    lista.slice(0, 8).forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
+    lista.forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
     sub(h, "Fuentes");
-    ["Equipos: catálogo de SYSCOM (syscom.mx), categoría Módulos Solares y fichas de inversores y baterías, consultadas el 17 de noviembre de 2026." + (R.preciosCot && R.cot ? " Precios: cotización SYSCOM folio " + R.cot.folio + " del " + R.cot.fecha.split("-").reverse().join("/") + "." : ""),
+    ["Equipos: catálogo de SYSCOM (syscom.mx), categoría Módulos Solares y fichas de inversores y baterías, consultadas el 17 de noviembre de 2026." + (R.preciosCot && R.cot ? " Precios: cotización SYSCOM folio " + R.cot.folio + ", consultados el " + R.cot.fecha.split("-").reverse().join("/") + "." : "") + " Detalle por equipo en los anexos.",
       "Irradiación: NASA POWER, API de climatología, parámetro ALLSKY_SFC_SW_DWN, punto " + (Z.punto ? f2(Z.punto[1]) + "° N, " + f2(Math.abs(Z.punto[0])) + "° O" : "—") + (Z.api ? ", " + Z.api : "") + (Z.periodo ? ", periodo " + Z.periodo : "") + "; consulta del " + String(Z.fecha || "—").replace(/\.$/, "") + ". \"The data was obtained from National Aeronautics and Space Administration (NASA) Langley Research Center's Prediction Of Worldwide Energy Resources (POWER) project funded through the NASA Earth Science Division.\"",
       "Consumo y tarifa: datos proporcionados por el cliente."].forEach(function (t) { texto(h, "•  " + t, { t: 16, lh: 25, antes: 27 }); });
     sub(h, "Avisos legales");
-    texto(h, "Documento informativo elaborado por Alba Volt, subsidiaria de Photon Labs S.A. de C.V., en el marco académico del curso TE1020 (Tecnológico de Monterrey). Es una cotización preliminar: no es un proyecto ejecutivo, no está autorizada para construcción y no garantiza ahorros. Precios y especificaciones sujetos a cambio por el proveedor. La instalación debe realizarla personal calificado conforme a la NOM-001-SEDE-2012, y la interconexión con la red requiere el contrato y los trámites correspondientes ante CFE.", { t: 16, lh: 25, antes: 28 });
-    hojas.push(h.cv);
-    return hojas;
+    texto(h, "Documento informativo elaborado por " + AUTOR.nombre + " (matrícula " + AUTOR.matricula + ") para Alba Volt, subsidiaria de Photon Labs S.A. de C.V., en el marco académico del curso TE1020 (Tecnológico de Monterrey). Es una cotización preliminar: no es un proyecto ejecutivo, no está autorizada para construcción y no garantiza ahorros. Precios y especificaciones sujetos a cambio por el proveedor. La instalación debe realizarla personal calificado conforme a la NOM-001-SEDE-2012, y la interconexión con la red requiere el contrato y los trámites correspondientes ante CFE.", { t: 16, lh: 25, antes: 28 });
+    anexos(R, folio);
+    numerar();
+    return HOJAS;
+  }
+
+  /* ---------- Anexos: fichas técnicas, método de cálculo y referencias ---------- */
+  function dmy(iso) { return iso ? String(iso).split("-").reverse().join("/") : "—"; }
+  function dato(v, u, dec) { return v == null || v === "" ? "No publicado" : (typeof v === "number" ? fmt(v, dec == null ? (v % 1 ? 2 : 0) : dec) : String(v)) + (u ? " " + u : ""); }
+  function filasEquipo(p, R) {
+    var e = p.e || {}, m = p.m || {}, f = [];
+    f.push(["Descripción", p.nombre || "—"]);
+    if (p.tipo && p.tipo.length) f.push(["Tipo", p.tipo.join(", ")]);
+    if (p.cat === "panel") {
+      f.push(["Potencia máxima (Pmax, STC)", dato(e.pmax, "W")], ["Voltaje en el punto de máxima potencia (Vmp)", dato(e.vmp, "V")], ["Corriente en el punto de máxima potencia (Imp)", dato(e.imp, "A")],
+        ["Voltaje en circuito abierto (Voc)", dato(e.voc, "V")], ["Corriente de cortocircuito (Isc)", dato(e.isc, "A")], ["Eficiencia del módulo", dato(e.eff, "%")],
+        ["Voltaje máximo del sistema", dato(e.vmaxSis, "V")], ["Fusible máximo en serie", dato(e.fusible, "A")], ["Coeficiente de temperatura de Voc", dato(e.coefVoc, "%/°C")], ["Coeficiente de temperatura de Pmax", dato(e.coefP, "%/°C")],
+        ["Dimensiones (largo × ancho × alto)", m.largo ? fmt(m.largo, 0) + " × " + fmt(m.ancho, 0) + " × " + fmt(m.alto, m.alto % 1 ? 1 : 0) + " mm" : "No publicado"], ["Peso", dato(m.peso, "kg")], ["Número de celdas", dato(m.celdas)]);
+    } else if (p.cat === "inversor") {
+      f.push(["Potencia nominal de salida (CA)", dato(e.pac, "W")], ["Potencia FV máxima de entrada", dato(e.pfvMax, "W")], ["Ventana MPPT", e.mpptMin != null ? fmt(e.mpptMin, 0) + "–" + fmt(e.mpptMax, 0) + " V" : "No publicado"],
+        ["Voltaje máximo de entrada CD", dato(e.vdcMax, "V")], ["Número de entradas MPPT", dato(e.nMppt)], ["Cadenas por MPPT", dato(e.cadenas)], ["Corriente de operación por MPPT", dato(e.iMppt, "A")],
+        ["Corriente de cortocircuito por MPPT", dato(e.iscMppt, "A")], ["Voltaje de salida", dato(e.vac, "Vca")], ["Corriente de salida", dato(e.iac, "A")], ["Eficiencia máxima", dato(e.eff, "%")],
+        ["Baterías", p.baterias ? "Sí, " + dato(e.vbat, "V") + " nominales" : "No (inversor de interconexión)"]);
+      if (e.icarga != null) f.push(["Corriente máxima de carga", dato(e.icarga, "A")]);
+    } else {
+      f.push(["Voltaje nominal", dato(e.vnom, "V")], ["Capacidad", dato(e.ah, "Ah")], ["Energía nominal", dato(e.kwh, "kWh")], ["Profundidad de descarga (DoD)", dato(e.dod, "%")],
+        ["Corriente máxima de descarga", dato(e.imax, "A")], ["Rango de voltaje", e.vmin != null ? fmt(e.vmin, 1) + "–" + fmt(e.vmax, 1) + " V" : "No publicado"], ["Ciclos de vida", dato(e.ciclos)],
+        ["Unidades en paralelo admitidas", dato(e.paralelo)], ["Dimensiones", dato(m.dim)], ["Peso", dato(m.peso, "kg")]);
+    }
+    f.push(["Garantía", p.garantia || "No publicada"]);
+    var it = R.items.filter(function (x) { return x.modelo === p.modelo; })[0];
+    f.push(["Precio unitario sin IVA", it && it.unit != null ? mxn(it.unit) + (it.cot && R.cot ? " (cotización SYSCOM " + R.cot.folio + ", consultado el " + dmy(R.cot.fecha) + ")" : it.propio ? " (capturado por el vendedor)" : "") : "Pendiente"]);
+    f.push(["Proveedor", (p.proveedor || "SYSCOM") + " · clave " + (p.sys || "—") + " · ficha consultada el " + dmy(p.consulta)]);
+    return f.map(function (r) { return { v: r }; });
+  }
+  function anexos(R, folio) {
+    var P = R.P, I = R.I, B = R.B, Z = R.Z, h = nueva("Anexos");
+    texto(h, "Información de respaldo para revisar la propuesta: fichas técnicas completas de los equipos, método de cálculo con los números de este caso y referencias consultadas.", { t: 18, lh: 28, color: GR, antes: 6 });
+    sub(h, "Anexo A. Fichas técnicas de los equipos");
+    [[P, "Módulo solar"], [I, "Inversor"], [B && R.nb ? B : null, "Batería"]].forEach(function (x) {
+      var p = x[0]; if (!p) return;
+      texto(h, x[1] + ": " + p.marca + " " + p.modelo, { t: 22, p: 600, lh: 30, antes: 34 });
+      tabla(h, [{ t: "Especificación", w: 3 }, { t: "Valor", w: 3.4 }], filasEquipo(p, R), { tl: 16, fila: 36 });
+      texto(h, "Fuente: " + (p.fuente || "Ficha pública de SYSCOM.") + " Ficha en SYSCOM: " + (p.url || "—") + (p.fuenteUrl ? " · Hoja de datos: " + p.fuenteUrl : ""), { t: 15, color: GR, lh: 23, antes: 8 });
+      if (p.notas && p.notas.length) p.notas.forEach(function (t) { texto(h, "•  " + t, { t: 15, color: GR, lh: 23, antes: 20 }); });
+    });
+
+    sub(h, "Anexo B. Método de cálculo de este caso");
+    var pk = P.e.pmax / 1000, filas = [
+      ["Energía diaria", "Σ cantidad × potencia × horas", f2(R.dia) + " kWh/día"],
+      ["Potencia máxima", "Σ cantidad × potencia", f2(R.kWpico) + " kW"],
+      ["Energía de un módulo al día", "Pmax × HSP × rendimiento = " + f2(pk) + " kW × " + f2(Z.anual) + " h × " + f2(SUP.pr), f2(R.genPanelDia) + " kWh/día"],
+      ["Módulos necesarios", "⌈ energía diaria ÷ energía por módulo ⌉ = ⌈" + f2(R.dia) + " ÷ " + f2(R.genPanelDia) + "⌉", R.nNec + " módulos"]
+    ];
+    if (R.vocFrio != null) filas.push(["Voc en frío por módulo", "Voc × [1 + coef. × (" + SUP.tmin + " − 25)] = " + f2(P.e.voc) + " × [1 + (" + f2(R.coefUsado) + " ÷ 100) × (" + (SUP.tmin - 25) + ")]", f2(R.vocFrio) + " V"]);
+    if (R.vmpCal != null) filas.push(["Vmp en calor por módulo", "Vmp × [1 + coef. × (" + SUP.tcel + " − 25)]", f2(R.vmpCal) + " V"]);
+    if (R.cfg.ok) filas.push(["Módulos en serie (rango)", "⌈Vmppt mín ÷ Vmp calor⌉ a ⌊V máx ÷ Voc frío⌋ = ⌈" + f0(I.e.mpptMin) + " ÷ " + f2(R.vmpCal) + "⌉ a ⌊" + f0(R.vlim) + " ÷ " + f2(R.vocFrio) + "⌋", R.nsMin + " a " + R.nsMax], ["Arreglo propuesto", R.cfg.np + " cadena(s) × " + R.cfg.ns + " módulos", R.n + " módulos · " + f2(R.kWp) + " kWp"]);
+    filas.push(["Generación anual", "Σ kWp × HSP del mes × días × rendimiento", f0(R.genAnual) + " kWh/año"]);
+    if (B && R.nb) filas.push(["Energía útil por batería", "kWh × DoD × eficiencia = " + f2(B.e.kwh) + " × " + R.dodUsado + " % × " + f0(SUP.etaBat * 100) + " %", f2(R.eUtilBat) + " kWh"], ["Baterías necesarias", "⌈ consumo por hora × autonomía ÷ energía útil ⌉ = ⌈" + f2(R.eAut) + " ÷ " + f2(R.eUtilBat) + "⌉", R.nb + " baterías"], ["Autonomía real", "baterías × energía útil ÷ consumo por hora", f1(R.autReal) + " h"]);
+    filas.push(["Ahorro anual", "energía solar aprovechada × tarifa = " + f0(R.aprovAnual) + " kWh × " + f2(R.tarifa) + " MXN/kWh", mxn(R.ahorroAnual)]);
+    if (R.economia) filas.push(["Recuperación", "año en que el flujo acumulado (−inversión + ahorros con degradación) llega a 0", R.payback != null ? f1(R.payback) + " años" : "> " + SUP.vida + " años"]);
+    tabla(h, [{ t: "Concepto", w: 2.2 }, { t: "Fórmula y sustitución", w: 4.4 }, { t: "Resultado", w: 1.8, al: "r" }], filas.map(function (r) { return { v: r }; }), { tl: 15, fila: 36 });
+
+    sub(h, "Anexo C. Referencias técnicas");
+    var refs = [];
+    [P, I, B && R.nb ? B : null].forEach(function (p) { if (p) refs.push("SYSCOM. Ficha del producto " + p.marca + " " + p.modelo + ". " + p.url + " (consulta del " + dmy(p.consulta) + ")." + (p.fuenteUrl ? " Hoja de datos: " + p.fuenteUrl + "." : "")); });
+    if (R.cot) refs.push("SYSCOM. Cotización folio " + R.cot.folio + ", precios consultados el " + dmy(R.cot.fecha) + ".");
+    refs.push("NASA Langley Research Center. POWER Project, climatología de irradiación global horizontal (ALLSKY_SFC_SW_DWN). https://power.larc.nasa.gov/ (consulta del " + String(Z.fecha || "—").replace(/\.$/, "") + ").");
+    refs.push("Secretaría de Energía. NOM-001-SEDE-2012, Instalaciones eléctricas (utilización), artículo 690: sistemas solares fotovoltaicos.");
+    refs.push("Tarifa eléctrica: valor ingresado por el usuario (" + f2(R.tarifa) + " MXN/kWh). Valores de referencia del cotizador tomados de https://batuenergy.com/tarifas/pdbt y https://evoluo.mx/nuevas-tarifas-de-cfe/ (consulta del 16/11/2026), que citan a CFE.");
+    refs.forEach(function (t, i) { texto(h, "[" + (i + 1) + "]  " + t, { t: 15, lh: 23, antes: 22 }); });
   }
 
   /* =========================================================
@@ -6038,7 +6191,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     gen.hidden = true; fin.hidden = false;
     $("rp-resumen").textContent = R.n + " módulos (" + fmt(R.kWp, 2) + " kWp) que cubrirían cerca del " + fmt(R.cobertura * 100, 0) + " % del consumo" + (R.economia && R.payback != null ? "; la inversión se recuperaría en unos " + fmt(R.payback, 1) + " años." : ".");
     var altos = R.avisos.filter(function (a) { return a.nivel === "alto"; }).length;
-    $("rp-nota").textContent = altos ? "El reporte incluye " + altos + " aviso" + (altos > 1 ? "s" : "") + " importante" + (altos > 1 ? "s" : "") + " para revisar antes de presentarlo al cliente." : "Cotización preliminar con los datos ingresados; revisa los supuestos en la última página.";
+    $("rp-nota").textContent = altos ? "El reporte incluye " + altos + " aviso" + (altos > 1 ? "s" : "") + " importante" + (altos > 1 ? "s" : "") + " para revisar antes de presentarlo al cliente." : "Cotización preliminar con los datos ingresados; revisa la sección de supuestos y los anexos al final del reporte.";
     A.globo($("rp-globo")); nieve.iniciar();
     $("rp-titulo").focus({ preventScroll: true });
   }
@@ -6057,6 +6210,25 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     prev.hidden = false; hojasEl.scrollTop = 0; $("rp-prev-x").focus({ preventScroll: true });
   }
   function cerrarPrevia() { prev.hidden = true; $("rp-ver").focus({ preventScroll: true }); }
+  // Imprimir: cada hoja del reporte en una página A4, desde un marco oculto (sin abrir ventanas nuevas)
+  function imprimir() {
+    if (!ultimo) return;
+    var viejo = document.getElementById("rp-marco"); if (viejo) viejo.remove();
+    var fr = document.createElement("iframe"); fr.id = "rp-marco"; fr.setAttribute("aria-hidden", "true");
+    fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+    document.body.appendChild(fr);
+    var d = fr.contentWindow.document;
+    d.open();
+    d.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>' + nombreArchivo().replace(/\.pdf$/, "") + '</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}img{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body></body></html>');
+    d.close();
+    var pend = ultimo.jpgs.length;
+    ultimo.jpgs.forEach(function (j) {
+      var im = d.createElement("img"); im.alt = ""; im.onload = im.onerror = function () { if (--pend === 0) setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { window.open(URL.createObjectURL(ultimo.pdf), "_blank"); } }, 120); };
+      im.src = j.d; d.body.appendChild(im);
+    });
+  }
+  $("rp-imprimir").addEventListener("click", imprimir);
+  $("rp-prev-imprimir").addEventListener("click", imprimir);
   $("rp-bajar").addEventListener("click", descargar);
   $("rp-prev-bajar").addEventListener("click", descargar);
   $("rp-ver").addEventListener("click", verPrevia);
