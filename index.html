@@ -1237,6 +1237,8 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
 .ct-extra h3 { margin: 0 0 6px; font-size: 20px; }
 .ct-extra h3 small { font: 500 13px var(--fuente-texto); color: var(--gris-apoyo); }
 .ct-extra p { margin: 0 0 4px; font-size: 14px; color: var(--gris-apoyo); }
+.ct-ref { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: 13.5px; line-height: 1.45; color: var(--gris-apoyo); cursor: pointer; }
+.ct-ref input { margin-top: 3px; accent-color: var(--dorado); flex: none; }
 .ct-pendientes { display: grid; gap: 6px; max-width: 640px; font-size: 14.5px; }
 .ct-pendientes p { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--filete-claro); }
 .ct-pendientes p.rec { border-color: var(--dorado-profundo); }
@@ -1637,7 +1639,7 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
           </button>
           <button class="cz-tipo cz-tipo-ejemplo" type="button" data-tipo="ejemplo" aria-describedby="cz-ejemplo-sello">
             <span class="cz-lienzo"><svg class="cz-icono" viewBox="0 0 140 110" aria-hidden="true"><path d="M24 98V54h92v44M54 54l16-13 16 13M70 41V22h14v8H70M62 98V78h16v20"/><path class="oro" d="M30 49h18M92 49h18"/><rect x="33" y="64" width="9" height="12"/><rect x="47" y="64" width="9" height="12"/><rect x="84" y="64" width="9" height="12"/><rect x="98" y="64" width="9" height="12"/></svg></span>
-            <span class="cz-tipo-rot"><b>Secundaria de ejemplo</b><small>Institución educativa mediana, con datos listos</small></span>
+            <span class="cz-tipo-rot"><b>Aula de ejemplo</b><small>Aula escolar con baterías, datos listos para la demostración</small></span>
             <span class="cz-sello" id="cz-ejemplo-sello"><i aria-hidden="true">★</i> Ejemplo precargado</span>
           </button>
         </div>
@@ -1771,6 +1773,7 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
           <h3><label for="ct-extra">Instalación, estructura y materiales <small>(opcional)</small></label></h3>
           <p>La cotización de SYSCOM cubre solo los equipos. Anota aquí, sin IVA, lo que costarán la estructura de montaje, el cableado, las protecciones, la mano de obra y los trámites, para que la inversión y el tiempo de recuperación sean realistas.</p>
           <div class="ct-p-edit"><label>Costo adicional del proyecto (MXN, sin IVA)<input type="number" id="ct-extra" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label></div>
+          <label class="ct-ref"><input type="checkbox" id="ct-inst-ref" checked> Si no capturo un costo, estimarlo con una referencia de mercado (18,500 MXN por kWp instalado en México; la instalación es cerca del 37.5 % del costo total). Fuentes en los anexos del reporte.</label>
         </div>
 
         <div class="ct-final">
@@ -4304,7 +4307,49 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
 
-  function modeloEjemplo() { var mo = modeloEscuela(); mo.id = "ejemplo"; mo.nombre = "Ejemplo precargado · Secundaria"; return mo; }
+  /* Aula de ejemplo: un salón de un piso con pasillo techado, 6 módulos en el techo (los del caso precargado),
+     inversor y 2 baterías en el muro lateral, media cancha y barda con acceso. */
+  function modeloAula() {
+    var m = new Malla(), i;
+    base(m, -12, 12, -10, 15.4, 9.4, 10.9);
+    for (i = 0; i < 4; i++) m.raya(-3.4, 11.4 + i * .85, -1, 11.4 + i * .85, .1, .42, C.raya); // paso peatonal
+    // Salón: 12 m × 6.5 m, una planta
+    var ty = bloque(m, -8, -7.5, 4, -1, 0, 3.6);
+    ventanas(m, "z+", -1, -7.6, 3.6, 4, 1.1, 2.5, 1.7, [1]);
+    ventanas(m, "z-", -7.5, -7.6, 3.6, 4, 1.1, 2.5, 1.7);
+    ventanas(m, "x-", -8, -6.9, -1.6, 2, 1.1, 2.5, 1.5);
+    puerta(m, "z+", -1, -4.1, -2.7, 2.4);
+    m.muro("x+", 4, -6.8, 2.9, -5.2, 3.35, C.muro2, { tin: ORO_P, w: 1 }); // letrero del aula
+    // Pasillo techado con columnas
+    m.caja(-8, 0, -1, 4, .16, 1.4, C.banqLado, { arriba: C.banqueta, w: .5 });
+    m.caja(-8.3, 2.95, -1, 4.3, 3.15, 1.6, C.muro2, { arriba: C.techo });
+    [-7.8, -5, -1.6, 1.2, 3.8].forEach(function (x) { m.cil(x, 0, 1.35, .1, 2.95, 7, C.metal, { w: .4, tapa: false }); });
+    // Inversor y banco de 2 baterías en el muro lateral, bajo un tejadito
+    m.caja(4, 2.55, -6.1, 5.4, 2.72, -2.1, C.muro2, { arriba: C.techo });
+    m.caja(4.05, 1.15, -5.7, 4.4, 2.15, -4.7, C.muro, {}); // inversor
+    m.muro("x+", 4.4, -5.45, 1.75, -4.95, 2.0, C.vidrio, { ven: true, sep: .02 }); // pantalla
+    [-3.9, -3.0].forEach(function (z) { // baterías
+      m.caja(4.05, .16, z - .38, 4.65, 1.05, z + .38, C.auto2, { w: .6 });
+      m.muro("x+", 4.65, z - .28, .78, z + .28, .9, ORO, { luz: false, w: 0, sep: .02 });
+    });
+    m.caja(4.02, 2.15, -5.25, 4.12, ty, -5.15, C.metal, { w: .3 }); // tubería al techo
+    m.caja(4, 0, -6.3, 5.6, .16, -2.2, C.banqLado, { arriba: C.banqueta, w: .5 });
+    // Media cancha de basquetbol
+    var y = .13, a = .1, L = C.raya;
+    m.caja(-.5, 0, 3, 10.5, .08, 8.6, C.tabLado, { arriba: C.cancha, tin: C.tintaClara, w: .6 });
+    m.raya(-.1, 3.4, 10.1, 3.4, y, a, L); m.raya(-.1, 8.2, 10.1, 8.2, y, a, L); m.raya(-.1, 3.4, -.1, 8.2, y, a, L); m.raya(10.1, 3.4, 10.1, 8.2, y, a, L);
+    m.raya(10.1, 4.3, 6.5, 4.3, y, a, L); m.raya(10.1, 7.3, 6.5, 7.3, y, a, L); m.raya(6.5, 4.3, 6.5, 7.3, y, a, L);
+    m.arco(6.5, y, 5.8, 1.35, 1.45, Math.PI / 2, Math.PI * 1.5, 10, L);
+    canasta(m, 9.6, 5.8, -1);
+    // Sendero, bancas, barda con acceso y árboles
+    m.piso(-3.8, 1.4, -2.2, 9.4, .05, C.sendero, { w: 0 });
+    m.caja(-7.4, 0, 3.4, -5.4, .45, 3.9, C.muro2, { w: .5 }); m.caja(-7.4, 0, 6.2, -5.4, .45, 6.7, C.muro2, { w: .5 });
+    m.caja(-12, 0, 8.9, -4.4, .9, 9.15, C.muro2, { w: .6 }); m.caja(-1.6, 0, 8.9, 12, .9, 9.15, C.muro2, { w: .6 });
+    m.caja(-4.6, 0, 8.8, -4.1, 2.6, 9.25, C.muro, {}); m.caja(-1.9, 0, 8.8, -1.4, 2.6, 9.25, C.muro, {});
+    arbol(m, -10, 5, .95); arbol(m, -10.2, -7.4, 1); arbol(m, 9.6, -6.6, .85); arbol(m, 10.6, 1.4, .7);
+    return { id: "ejemplo", nombre: "Ejemplo precargado · Aula escolar", malla: m, paneles: rejilla(-2, -4.25, ty, 3, 2, 2.4, 1.35, 2.85, 1.85), techo: [-2, ty, -4.25], centro: [0, 1.9, 1.4], radio: 16.5, yaw: .66 };
+  }
+  function modeloEjemplo() { return modeloAula(); }
   var modelos = [modeloEscuela(), modeloHogar(), modeloEmpresa(), modeloOtros(), modeloEjemplo()];
   var botones = Array.prototype.slice.call(vista.querySelectorAll(".cz-tipo"));
   modelos.forEach(function (mo, i) {
@@ -4672,24 +4717,22 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     despues(1250, function () { vista.classList.add("acercando"); tw(zoom, "v", 1, 1300); tw(mo, "pitch", .42, 1300); });
     despues(2300, function () { mostrarNecesidades(true); });
   }
-  /* Ejemplo precargado: secundaria mediana de 12 aulas, turno matutino, en Sinaloa.
-     Datos de demostración (supuestos), no de un recibo real. El sistema queda interconectado a la red;
-     para probar el banco de baterías basta con responder «Sí» y elegir un inversor con baterías. */
+  /* Ejemplo precargado: un aula escolar típica de Sinaloa (35 alumnos, turno de 7:00 a 15:00) con respaldo de baterías.
+     Datos de demostración (supuestos razonables), no de un recibo real. Con 17.3 kWh/día se necesitan 6 módulos
+     de 645 W (2 cadenas de 3), el inversor híbrido MUST de 8 kW y 2 baterías PYTES de 5.12 kWh en paralelo. */
   var EJEMPLO = {
     aparatos: [
-      ["Luminarias LED de aulas (12 aulas × 8)", 96, 18, 7],
-      ["Luminarias LED de pasillos y oficinas", 24, 18, 8],
-      ["Ventiladores de techo (12 aulas × 2 + 6)", 30, 75, 6],
-      ["Proyectores de aula", 12, 250, 3],
-      ["Computadoras del centro de cómputo", 20, 120, 3],
-      ["Computadoras administrativas", 6, 120, 8],
-      ["Minisplit de la dirección (1 ton)", 1, 1200, 5],
-      ["Refrigerador de la cooperativa", 1, 150, 24],
-      ["Bomba de agua (1 HP)", 1, 750, 2],
-      ["Copiadora", 1, 400, 2]
+      ["Luminarias LED del aula", 8, 18, 8],
+      ["Ventiladores de techo", 4, 75, 7],
+      ["Minisplit de 1.5 toneladas", 1, 1500, 6],
+      ["Proyector", 1, 250, 4],
+      ["Computadora del docente", 1, 150, 8],
+      ["Cargadores de laptops y tabletas", 10, 65, 3],
+      ["Bebedero con enfriador de agua", 1, 100, 8],
+      ["Bocina para clase", 1, 50, 2]
     ],
-    baterias: false, autonomia: "", area: "100", tarifa: "3.60", zona: "SIN",
-    cat: { panel: "LR772HVH645M", inversor: "MIN10000TLX2", bateria: null, yaInversor: false, precios: {} }
+    baterias: true, autonomia: "8", area: "60", tarifa: "3.60", zona: "SIN",
+    cat: { panel: "LR772HVH645M", inversor: "PV398048TLV", bateria: "V5BATTERY", yaInversor: false, precios: {} }
   };
   function cargarEjemplo() {
     var x = EJEMPLO, tipo = estado.tipo;
@@ -5181,7 +5224,9 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   });
   $("ct-orden").addEventListener("change", function (e) { orden = e.target.value; pintar(); });
   var inExtra = $("ct-extra");
-  function pintarExtra() { var x = S().extra; inExtra.value = x && num(x) > 0 ? x : ""; }
+  var inRef = $("ct-inst-ref");
+  function pintarExtra() { var x = S().extra; inExtra.value = x && num(x) > 0 ? x : ""; inRef.checked = S().instRef !== false; }
+  inRef.addEventListener("change", function () { S().instRef = inRef.checked; A.guardar(); });
   inExtra.addEventListener("change", function () { var v = inExtra.value; if (v === "" || !(num(v) > 0)) delete S().extra; else S().extra = v; A.guardar(); });
   $("ct-volver").addEventListener("click", function () { A.irPaso(1); });
   $("ct-zona").addEventListener("click", function () { if (!$("ct-zona").disabled) A.irPaso(3); });
@@ -5452,6 +5497,19 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   var MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
   /* ---------- Supuestos generales del cálculo (todos aparecen en el reporte) ---------- */
+  /* Referencia de mercado para estimar instalación, estructura y materiales cuando el vendedor no captura un costo.
+     kwp: costo instalado típico en México, valor medio de 18,500 MXN/kWp (rango 15,000–22,000; se supone con IVA,
+          como precio al consumidor). frac: parte del costo total que no son equipos (estructura y cableado 10–15 %,
+          mano de obra 15–20 %, trámites e ingeniería 5–10 %): punto medio 37.5 %. Consulta: 3 de diciembre de 2026. */
+  var INST = {
+    kwp: 18500, frac: .375, fecha: "2026-12-03",
+    fuentes: [
+      "calcu.mx, «Calculadora de paneles solares México 2026»: costo instalado de 15,000 / 18,500 / 22,000 MXN por kWp (bajo / medio / alto). https://calcu.mx/calculadora-paneles-solares",
+      "VA Solar, «¿Cuánto cuesta instalar paneles solares en una casa en México? (2026)»: 15,000–22,000 MXN por kW instalado; paneles 35–45 %, inversor 15–20 %, estructura y cableado 10–15 %, mano de obra 15–20 %. https://vasolar.com.mx/v2/blog/cuanto-cuesta-paneles-solares-mexico",
+      "PSE Energía, «Cuánto cuesta instalar paneles solares en una empresa en 2026»: 18,000–24,000 MXN por kWp instalado en sistemas comerciales. https://psenergia.com.mx/blog/cuanto-cuesta-paneles-solares-empresa-mexico",
+      "Gecko Solar México, desglose del costo de un sistema: trámite CFE 5–10 % del total. https://geckosolarmexico.mx/cuanto-cuesta-instalar-paneles-solares-tijuana/"
+    ]
+  };
   var SUP = {
     pr: 0.80,         // rendimiento global del sistema (pérdidas por temperatura, cableado, inversor, suciedad)
     dias: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
@@ -5605,8 +5663,17 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     if (I) item(I, 1, "Inversor");
     if (B && R.nb) item(B, R.nb, "Baterías");
     var extra = num(s.extra);
-    R.extra = extra > 0 ? extra : 0;
-    if (R.extra) items.push({ concepto: "Instalación y materiales", modelo: "Estructura, cableado, protecciones, mano de obra y trámites", cant: 1, unit: R.extra, fuente: "capturado por el vendedor", propio: true, extra: true });
+    R.extra = extra > 0 ? extra : 0; R.extraRef = null;
+    if (!R.extra && s.instRef !== false && R.n > 0 && !falta.length) {
+      // Estimación de referencia (se usa el mayor de dos métodos para no subestimar):
+      // a) costo instalado de mercado (MXN/kWp, con IVA) × kWp, menos los equipos FV cotizados (sin IVA)
+      // b) la instalación es ~37.5 % del costo total: equipos FV × 0.375 ÷ (1 − 0.375)
+      var eqFV = items.filter(function (it) { return it.concepto === "Módulos solares" || it.concepto === "Inversor"; }).reduce(function (x, it) { return x + it.unit * it.cant; }, 0);
+      var estA = R.kWp * INST.kwp / (1 + SUP.iva) - eqFV, estB = eqFV * INST.frac / (1 - INST.frac);
+      R.extra = Math.round(Math.max(estA, estB, 0) * 100) / 100;
+      R.extraRef = { a: estA, b: estB, eqFV: eqFV, metodo: estA >= estB ? "a" : "b" };
+    }
+    if (R.extra) items.push({ concepto: "Instalación y materiales", modelo: "Estructura, cableado, protecciones, mano de obra y trámites", cant: 1, unit: R.extra, fuente: R.extraRef ? "estimación con referencia de mercado" : "capturado por el vendedor", propio: true, extra: true });
     R.items = items; R.faltanPrecios = falta;
     R.subtotal = items.reduce(function (a, it) { return a + (it.unit || 0) * it.cant; }, 0);
     R.ivaMonto = R.subtotal * SUP.iva; R.total = R.subtotal + R.ivaMonto;
@@ -5620,6 +5687,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     R.preciosRef = items.filter(function (it) { return it.ref; });
     if (R.preciosRef.length) aviso("medio", "Precio estimado de " + R.preciosRef.map(function (it) { return it.modelo + " (" + it.fuente + ")"; }).join(", ") + ": no viene en la cotización de SYSCOM. Es un precio al público con IVA tomado de internet; confirmar con SYSCOM.");
     if (falta.length) aviso("alto", "Faltan precios de " + falta.join(", ") + ": no aparecen en la cotización SYSCOM" + (COT ? " " + COT.folio : "") + ". Pide su precio al proveedor y captúralo en el catálogo (paso 3, botón \"Ficha técnica\") para completar la inversión y el tiempo de recuperación.");
+    if (R.extraRef) aviso("info", "Instalación, estructura, cableado, protecciones, mano de obra y trámites estimados en " + mxn(R.extra) + " sin IVA con una referencia de mercado (" + mxn(INST.kwp) + " por kWp instalado y " + f1(INST.frac * 100) + " % del costo total para instalación). Sustitúyelo por la cotización de un instalador en el paso 3.");
     if (items.length && !falta.length && !R.extra) aviso("medio", "La inversión considera solo los equipos cotizados: no incluye estructura de montaje, cableado, protecciones, mano de obra, trámites ante CFE ni envío, así que el tiempo de recuperación real será mayor. Captura esos costos en el paso 3 (Instalación, estructura y materiales).");
     if (R.preciosCot && COT) aviso("info", "Precios de la cotización SYSCOM " + COT.folio + ", consultados el " + COT.fecha.split("-").reverse().join("/") + ". SYSCOM indica que pueden cambiar sin previo aviso: confirmar con SYSCOM antes de presentar la propuesta.");
     if (R.economia) {
@@ -6008,7 +6076,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
       R.items.map(function (it) { return { v: [it.concepto, it.modelo, String(it.cant), it.unit == null ? "Pendiente" : mxn(it.unit), it.unit == null ? "Pendiente" : mxn(it.unit * it.cant)] }; })
         .concat([{ v: ["Subtotal sin IVA", "", "", "", mxn(R.subtotal)] }, { v: ["IVA (16 %)", "", "", "", mxn(R.ivaMonto)] }, { neg: true, v: [R.extra ? "Inversión total" : "Inversión total en equipos", "", "", "", mxn(R.total)] }]), { tl: 17 });
     var fuentePrecios = R.preciosCot && R.cot ? "Precios unitarios de la cotización SYSCOM folio " + R.cot.folio + " del " + R.cot.fecha.split("-").reverse().join("/") + " (precios de cuenta en MXN sin IVA, con descuentos de distribuidor, consultados el " + R.cot.fecha.split("-").reverse().join("/") + "; SYSCOM indica que pueden cambiar sin previo aviso)" + (R.preciosPropios ? "; los demás, capturados por el vendedor" : "") + "." : R.preciosPropios ? "Precios capturados por el vendedor." : "";
-    texto(h, fuentePrecios + (R.extra ? " La partida de instalación y materiales la capturó el vendedor." : " No incluyen instalación, estructura, cableado, protecciones, trámites ni envío: la recuperación mostrada es solo con equipos."), { t: 16, color: GR, lh: 26, antes: 24 });
+    texto(h, fuentePrecios + (R.extra ? (R.extraRef ? " La partida de instalación y materiales es una estimación con referencia de mercado (" + mxn(INST.kwp) + " por kWp instalado; ver Anexo B y C): sustitúyela por la cotización de un instalador." : " La partida de instalación y materiales la capturó el vendedor.") : " No incluyen instalación, estructura, cableado, protecciones, trámites ni envío: la recuperación mostrada es solo con equipos."), { t: 16, color: GR, lh: 26, antes: 24 });
     if (R.economia) {
       tarjetas(h, [["Ahorro mensual", mxn(R.ahorroAnual / 12), "promedio estimado"], ["Ahorro anual", mxn(R.ahorroAnual), "primer año"], ["Recuperación", R.payback != null ? f1(R.payback) + " años" : "> " + SUP.vida + " años", R.extra ? "sin degradación: " + f1(R.paybackSimple) + " años" : "solo equipos · sin instalación"],
         ["Ahorro en " + SUP.vida + " años", mxn(R.ahorroVida), "con " + f1(SUP.degr) + " %/año de degradación"], ["Beneficio neto", mxn(R.ahorroVida - R.total), "ahorro − inversión"], ["Beneficio / costo", f2(R.bc), "por cada peso invertido"]], 3);
@@ -6032,7 +6100,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
       "Área por módulo multiplicada por " + f2(SUP.factorArea) + " para pasillos y separaciones.",
       "Baterías: autonomía calculada con el consumo promedio (y, como peor caso, con todos los aparatos encendidos); descarga de " + SUP.dodDef + " % cuando el fabricante no la publica; eficiencia del ciclo de " + f0(SUP.etaBat * 100) + " %.",
       "Ahorro: solo se cuenta la energía generada que el lugar consume cada mes; los excedentes no se valoran. Tarifa constante, sin inflación. Degradación de módulos de " + f1(SUP.degr) + " %/año.",
-      "Inversión: precios de equipos " + (R.preciosCot && R.cot ? "de la cotización SYSCOM " + R.cot.folio : "capturados") + " más IVA del 16 %" + (R.extra ? ", más " + mxn(R.extra) + " sin IVA de instalación y materiales capturados por el vendedor." : "; sin instalación ni materiales.")].forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
+      "Inversión: precios de equipos " + (R.preciosCot && R.cot ? "de la cotización SYSCOM " + R.cot.folio : "capturados") + " más IVA del 16 %" + (R.extra ? ", más " + mxn(R.extra) + " sin IVA de instalación y materiales " + (R.extraRef ? "estimados con una referencia de mercado (" + mxn(INST.kwp) + " por kWp instalado en México)." : "capturados por el vendedor.") : "; sin instalación ni materiales.")].forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
     sub(h, "Avisos y limitaciones de esta cotización");
     var lista = R.avisos.length ? R.avisos.map(function (a) { return a.t; }) : ["Sin avisos adicionales con los datos ingresados."];
     lista.forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
@@ -6100,6 +6168,12 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     if (R.cfg.ok) filas.push(["Módulos en serie (rango)", "⌈Vmppt mín ÷ Vmp calor⌉ a ⌊V máx ÷ Voc frío⌋ = ⌈" + f0(I.e.mpptMin) + " ÷ " + f2(R.vmpCal) + "⌉ a ⌊" + f0(R.vlim) + " ÷ " + f2(R.vocFrio) + "⌋", R.nsMin + " a " + R.nsMax], ["Arreglo propuesto", R.cfg.np + " cadena(s) × " + R.cfg.ns + " módulos", R.n + " módulos · " + f2(R.kWp) + " kWp"]);
     filas.push(["Generación anual", "Σ kWp × HSP del mes × días × rendimiento", f0(R.genAnual) + " kWh/año"]);
     if (B && R.nb) filas.push(["Energía útil por batería", "kWh × DoD × eficiencia = " + f2(B.e.kwh) + " × " + R.dodUsado + " % × " + f0(SUP.etaBat * 100) + " %", f2(R.eUtilBat) + " kWh"], ["Baterías necesarias", "⌈ consumo por hora × autonomía ÷ energía útil ⌉ = ⌈" + f2(R.eAut) + " ÷ " + f2(R.eUtilBat) + "⌉", R.nb + " baterías"], ["Autonomía real", "baterías × energía útil ÷ consumo por hora", f1(R.autReal) + " h"]);
+    if (R.extraRef) {
+      var X = R.extraRef;
+      filas.push(["Instalación (método a)", "kWp × " + mxn(INST.kwp) + " ÷ 1.16 − equipos FV = " + f2(R.kWp) + " × " + mxn(INST.kwp) + " ÷ 1.16 − " + mxn(X.eqFV), mxn(X.a)],
+        ["Instalación (método b)", "equipos FV × 0.375 ÷ 0.625 = " + mxn(X.eqFV) + " × 0.6", mxn(X.b)],
+        ["Instalación estimada", "se toma el mayor de los dos métodos (sin IVA)", mxn(R.extra)]);
+    }
     filas.push(["Ahorro anual", "energía solar aprovechada × tarifa = " + f0(R.aprovAnual) + " kWh × " + f2(R.tarifa) + " MXN/kWh", mxn(R.ahorroAnual)]);
     if (R.economia) filas.push(["Recuperación", "año en que el flujo acumulado (−inversión + ahorros con degradación) llega a 0", R.payback != null ? f1(R.payback) + " años" : "> " + SUP.vida + " años"]);
     tabla(h, [{ t: "Concepto", w: 2.2 }, { t: "Fórmula y sustitución", w: 4.4 }, { t: "Resultado", w: 1.8, al: "r" }], filas.map(function (r) { return { v: r }; }), { tl: 15, fila: 36 });
@@ -6111,6 +6185,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     refs.push("NASA Langley Research Center. POWER Project, climatología de irradiación global horizontal (ALLSKY_SFC_SW_DWN). https://power.larc.nasa.gov/ (consulta del " + String(Z.fecha || "—").replace(/\.$/, "") + ").");
     refs.push("Secretaría de Energía. NOM-001-SEDE-2012, Instalaciones eléctricas (utilización), artículo 690: sistemas solares fotovoltaicos.");
     refs.push("Tarifa eléctrica: valor ingresado por el usuario (" + f2(R.tarifa) + " MXN/kWh). Valores de referencia del cotizador tomados de https://batuenergy.com/tarifas/pdbt y https://evoluo.mx/nuevas-tarifas-de-cfe/ (consulta del 16/11/2026), que citan a CFE.");
+    if (R.extraRef) INST.fuentes.forEach(function (t) { refs.push("Costo de instalación de referencia. " + t + " (consulta del " + dmy(INST.fecha) + ")."); });
     refs.forEach(function (t, i) { texto(h, "[" + (i + 1) + "]  " + t, { t: 15, lh: 23, antes: 22 }); });
   }
 
