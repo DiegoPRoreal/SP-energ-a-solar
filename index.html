@@ -1770,8 +1770,8 @@ details.tecnico > summary { cursor: pointer; font-weight: 600; color: var(--dora
         <div class="ct-grid" id="ct-grid" role="tabpanel"></div>
 
         <div class="ct-extra">
-          <h3><label for="ct-extra">Instalación, estructura y materiales <small>(opcional)</small></label></h3>
-          <p>La cotización de SYSCOM cubre solo los equipos. Anota aquí, sin IVA, lo que costarán la estructura de montaje, el cableado, las protecciones, la mano de obra y los trámites, para que la inversión y el tiempo de recuperación sean realistas.</p>
+          <h3><label for="ct-extra">Instalación, estructura y materiales <small>(estimación, no se cotiza)</small></label></h3>
+          <p>Alba Volt cotiza solo los equipos; la instalación la contrata el cliente. Este costo no entra en la cotización de equipos: aparece aparte, como «costo total estimado del proyecto», para que la recuperación sea realista. Si tienes la cotización de un instalador, anótala aquí sin IVA.</p>
           <div class="ct-p-edit"><label>Costo adicional del proyecto (MXN, sin IVA)<input type="number" id="ct-extra" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label></div>
           <label class="ct-ref"><input type="checkbox" id="ct-inst-ref" checked> Si no capturo un costo, estimarlo con una referencia de mercado (18,500 MXN por kWp instalado en México; la instalación es cerca del 37.5 % del costo total). Fuentes en los anexos del reporte.</label>
         </div>
@@ -5673,22 +5673,26 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
       R.extra = Math.round(Math.max(estA, estB, 0) * 100) / 100;
       R.extraRef = { a: estA, b: estB, eqFV: eqFV, metodo: estA >= estB ? "a" : "b" };
     }
-    if (R.extra) items.push({ concepto: "Instalación y materiales", modelo: "Estructura, cableado, protecciones, mano de obra y trámites", cant: 1, unit: R.extra, fuente: R.extraRef ? "estimación con referencia de mercado" : "capturado por el vendedor", propio: true, extra: true });
+    // Dos montos: (1) la cotización de equipos de Alba Volt (precio firme de SYSCOM + IVA) y
+    // (2) el costo total estimado del proyecto (equipos + instalación), que es solo una referencia:
+    // Alba Volt suministra los equipos, no realiza la instalación.
     R.items = items; R.faltanPrecios = falta;
     R.subtotal = items.reduce(function (a, it) { return a + (it.unit || 0) * it.cant; }, 0);
-    R.ivaMonto = R.subtotal * SUP.iva; R.total = R.subtotal + R.ivaMonto;
+    R.ivaMonto = R.subtotal * SUP.iva; R.totalEq = R.subtotal + R.ivaMonto;
+    R.extraIva = R.extra * SUP.iva;
+    R.total = R.totalEq + R.extra + R.extraIva; // base de la evaluación económica: lo que el cliente pagaría en total
     R.ahorroMes = R.aprov.map(function (k) { return k * tarifa; });
     R.ahorroAnual = R.aprovAnual * tarifa;
     R.costoActualAnual = R.consAnual * tarifa;
-    R.economia = !falta.length && R.total > 0 && R.ahorroAnual > 0;
+    R.economia = !falta.length && R.totalEq > 0 && R.ahorroAnual > 0;
     var COT = window.ALBA_CATALOGO && window.ALBA_CATALOGO.cotizacion;
     R.cot = COT;
     R.preciosCot = items.some(function (it) { return it.cot; }); R.preciosPropios = items.some(function (it) { return it.propio && !it.extra; });
     R.preciosRef = items.filter(function (it) { return it.ref; });
     if (R.preciosRef.length) aviso("medio", "Precio estimado de " + R.preciosRef.map(function (it) { return it.modelo + " (" + it.fuente + ")"; }).join(", ") + ": no viene en la cotización de SYSCOM. Es un precio al público con IVA tomado de internet; confirmar con SYSCOM.");
     if (falta.length) aviso("alto", "Faltan precios de " + falta.join(", ") + ": no aparecen en la cotización SYSCOM" + (COT ? " " + COT.folio : "") + ". Pide su precio al proveedor y captúralo en el catálogo (paso 3, botón \"Ficha técnica\") para completar la inversión y el tiempo de recuperación.");
-    if (R.extraRef) aviso("info", "Instalación, estructura, cableado, protecciones, mano de obra y trámites estimados en " + mxn(R.extra) + " sin IVA con una referencia de mercado (" + mxn(INST.kwp) + " por kWp instalado y " + f1(INST.frac * 100) + " % del costo total para instalación). Sustitúyelo por la cotización de un instalador en el paso 3.");
-    if (items.length && !falta.length && !R.extra) aviso("medio", "La inversión considera solo los equipos cotizados: no incluye estructura de montaje, cableado, protecciones, mano de obra, trámites ante CFE ni envío, así que el tiempo de recuperación real será mayor. Captura esos costos en el paso 3 (Instalación, estructura y materiales).");
+    if (R.extraRef) aviso("info", "Alba Volt cotiza solo los equipos. La instalación, estructura, cableado, protecciones, mano de obra y trámites se estimaron en " + mxn(R.extra) + " sin IVA con una referencia de mercado (" + mxn(INST.kwp) + " por kWp instalado y " + f1(INST.frac * 100) + " % del costo total para instalación) para dar el costo total aproximado del proyecto; no es un precio garantizado. El cliente debe pedir la cotización a un instalador certificado.");
+    if (items.length && !falta.length && !R.extra) aviso("medio", "La evaluación económica considera solo los equipos: no incluye estructura de montaje, cableado, protecciones, mano de obra, trámites ante CFE ni envío, así que el tiempo de recuperación real será mayor. Activa la estimación de instalación o captura un costo en el paso 3.");
     if (R.preciosCot && COT) aviso("info", "Precios de la cotización SYSCOM " + COT.folio + ", consultados el " + COT.fecha.split("-").reverse().join("/") + ". SYSCOM indica que pueden cambiar sin previo aviso: confirmar con SYSCOM antes de presentar la propuesta.");
     if (R.economia) {
       var acum = -R.total, flujo = [acum], pay = null, sum = 0;
@@ -5698,6 +5702,10 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
         if (pay == null && acum >= 0) pay = (y - 1) + (-prev) / ah;
       }
       R.flujo = flujo; R.payback = pay; R.ahorroVida = sum; R.bc = sum / R.total; R.paybackSimple = R.total / R.ahorroAnual;
+      // Recuperación contando solo los equipos (para comparar con la del proyecto completo)
+      var acE = -R.totalEq, payE = null;
+      for (var yE = 1; yE <= SUP.vida; yE++) { var ahE = R.ahorroAnual * Math.pow(1 - SUP.degr / 100, yE - 1), pvE = acE; acE += ahE; if (payE == null && acE >= 0) payE = (yE - 1) + (-pvE) / ahE; }
+      R.paybackEq = payE;
       // Energía aprovechada en toda la vida útil (con degradación) y costo de cada kWh solar (solo equipos, sin financiamiento)
       var eVida = 0; for (var y2 = 1; y2 <= SUP.vida; y2++) eVida += R.aprovAnual * Math.pow(1 - SUP.degr / 100, y2 - 1);
       R.eVida = eVida; R.costoKwh = eVida > 0 ? R.total / eVida : null;
@@ -5970,9 +5978,11 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
     tarjetas(h, [
       ["Consumo", f0(R.mes30) + " kWh", "al mes (30 días)"], ["Sistema", f2(R.kWp) + " kWp", R.n + " módulos de " + f0(P.e.pmax) + " W"],
       ["Cobertura", f0(R.cobertura * 100) + " %", "del consumo anual"], ["Generación", f0(R.genAnual) + " kWh", "estimada al año"],
-      ["Inversión", R.economia ? mxn(R.total) : "Pendiente", R.economia ? (R.extra ? "con IVA, equipos e instalación" : "con IVA, solo equipos") : "faltan precios"], ["Ahorro", R.economia || R.ahorroAnual > 0 ? mxn(R.ahorroAnual) : "—", "estimado al año"],
-      ["Recuperación", R.economia && R.payback != null ? f1(R.payback) + " años" : "Pendiente", R.economia ? (R.extra ? "con degradación de módulos" : "solo equipos, sin instalación") : "requiere precios"], ["HSP de la zona", f2(Z.anual), "kWh/m² al día · NASA POWER"]
-    ].concat(B && R.nb ? [["Baterías", R.nb + " × " + f2(B.e.kwh) + " kWh", f2(R.nb * R.eUtilBat) + " kWh útiles"], ["Autonomía real", f1(R.autReal) + " h", "con el consumo promedio (pedida: " + f1(R.aut) + " h)"]] : []), B && R.nb ? 3 : 2);
+      ["Cotización de equipos", R.economia ? mxn(R.totalEq) : "Pendiente", R.economia ? "con IVA · precio de Alba Volt" : "faltan precios"]
+    ].concat(R.economia && R.extra ? [["Proyecto estimado", mxn(R.total), "con instalación · referencia"]] : []).concat([
+      ["Ahorro", R.economia || R.ahorroAnual > 0 ? mxn(R.ahorroAnual) : "—", "estimado al año"],
+      ["Recuperación", R.economia && R.payback != null ? f1(R.payback) + " años" : "Pendiente", R.economia ? (R.extra ? "estimada · equipos: " + (R.paybackEq != null ? f1(R.paybackEq) + " años" : "—") : "solo equipos, sin instalación") : "requiere precios"], ["HSP de la zona", f2(Z.anual), "kWh/m² al día · NASA POWER"]
+    ]).concat(B && R.nb ? [["Baterías", R.nb + " × " + f2(B.e.kwh) + " kWh", f2(R.nb * R.eUtilBat) + " kWh útiles"], ["Autonomía real", f1(R.autReal) + " h", "promedio · pedida: " + f1(R.aut) + " h"]] : []), B && R.nb || (R.economia && R.extra) ? 3 : 2);
     sub(h, "Puntos a revisar");
     var altos = R.avisos.filter(function (a) { return a.nivel !== "info"; });
     if (!altos.length) texto(h, "Con los datos ingresados no se detectaron incompatibilidades. Revisa la sección «Supuestos, limitaciones y avisos».", { t: 19, lh: 30 });
@@ -6072,18 +6082,31 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
 
     // ---------- 8. Presupuesto y evaluación económica ----------
     h = nueva("Presupuesto y evaluación económica");
+    h.y -= 40; sub(h, "A. Cotización de equipos");
+    texto(h, "Precio que ofrece Alba Volt por el suministro de los equipos.", { t: 16, color: GR, lh: 24, antes: 34 });
     tabla(h, [{ t: "Concepto", w: 2 }, { t: "Modelo", w: 2.4 }, { t: "Cant.", w: .8, al: "r" }, { t: "Precio unitario", w: 1.8, al: "r" }, { t: "Importe", w: 1.8, al: "r" }],
       R.items.map(function (it) { return { v: [it.concepto, it.modelo, String(it.cant), it.unit == null ? "Pendiente" : mxn(it.unit), it.unit == null ? "Pendiente" : mxn(it.unit * it.cant)] }; })
-        .concat([{ v: ["Subtotal sin IVA", "", "", "", mxn(R.subtotal)] }, { v: ["IVA (16 %)", "", "", "", mxn(R.ivaMonto)] }, { neg: true, v: [R.extra ? "Inversión total" : "Inversión total en equipos", "", "", "", mxn(R.total)] }]), { tl: 17 });
+        .concat([{ v: ["Subtotal sin IVA", "", "", "", mxn(R.subtotal)] }, { v: ["IVA (16 %)", "", "", "", mxn(R.ivaMonto)] }, { neg: true, v: ["Total de la cotización de equipos", "", "", "", mxn(R.totalEq)] }]), { tl: 17 });
     var fuentePrecios = R.preciosCot && R.cot ? "Precios unitarios de la cotización SYSCOM folio " + R.cot.folio + " del " + R.cot.fecha.split("-").reverse().join("/") + " (precios de cuenta en MXN sin IVA, con descuentos de distribuidor, consultados el " + R.cot.fecha.split("-").reverse().join("/") + "; SYSCOM indica que pueden cambiar sin previo aviso)" + (R.preciosPropios ? "; los demás, capturados por el vendedor" : "") + "." : R.preciosPropios ? "Precios capturados por el vendedor." : "";
-    texto(h, fuentePrecios + (R.extra ? (R.extraRef ? " La partida de instalación y materiales es una estimación con referencia de mercado (" + mxn(INST.kwp) + " por kWp instalado; ver Anexo B y C): sustitúyela por la cotización de un instalador." : " La partida de instalación y materiales la capturó el vendedor.") : " No incluyen instalación, estructura, cableado, protecciones, trámites ni envío: la recuperación mostrada es solo con equipos."), { t: 16, color: GR, lh: 26, antes: 24 });
+    texto(h, fuentePrecios + " La cotización de equipos no incluye instalación, estructura, cableado, protecciones, trámites ante CFE ni envío.", { t: 16, color: GR, lh: 26, antes: 24 });
+    if (R.economia && R.extra) {
+      sub(h, "B. Costo total estimado del proyecto (referencia)", 300);
+      tabla(h, [{ t: "Concepto", w: 5 }, { t: "Importe", w: 1.8, al: "r" }], [
+        { v: ["Equipos (total de la cotización A, con IVA)", mxn(R.totalEq)] },
+        { v: ["Instalación, estructura, cableado, protecciones, mano de obra y trámites (" + (R.extraRef ? "estimado con referencia de mercado" : "capturado por el vendedor") + ", sin IVA)", mxn(R.extra)] },
+        { v: ["IVA de la instalación (16 %)", mxn(R.extraIva)] },
+        { neg: true, v: ["Costo total estimado del proyecto", mxn(R.total)] }
+      ], { tl: 17 });
+      texto(h, "Alba Volt suministra los equipos; no realiza la instalación. Este monto es una referencia para que el cliente conozca el costo aproximado del proyecto completo, no un precio garantizado: el costo real depende del instalador que contrate, del tipo de techo, de la distancia del cableado y de los trámites ante CFE." + (R.extraRef ? " Estimación con " + mxn(INST.kwp) + " por kWp instalado en México (método y fuentes en los Anexos B y C)." : ""), { t: 16, color: GR, lh: 26, antes: 18 });
+    }
+    if (R.economia) sub(h, R.extra ? "Evaluación económica con el costo total estimado" : "Evaluación económica (solo equipos)", 380);
     if (R.economia) {
-      tarjetas(h, [["Ahorro mensual", mxn(R.ahorroAnual / 12), "promedio estimado"], ["Ahorro anual", mxn(R.ahorroAnual), "primer año"], ["Recuperación", R.payback != null ? f1(R.payback) + " años" : "> " + SUP.vida + " años", R.extra ? "sin degradación: " + f1(R.paybackSimple) + " años" : "solo equipos · sin instalación"],
+      tarjetas(h, [["Ahorro mensual", mxn(R.ahorroAnual / 12), "promedio estimado"], ["Ahorro anual", mxn(R.ahorroAnual), "primer año"], ["Recuperación", R.payback != null ? f1(R.payback) + " años" : "> " + SUP.vida + " años", R.extra ? "estimada · equipos: " + (R.paybackEq != null ? f1(R.paybackEq) + " años" : "—") : "solo equipos · sin instalación"],
         ["Ahorro en " + SUP.vida + " años", mxn(R.ahorroVida), "con " + f1(SUP.degr) + " %/año de degradación"], ["Beneficio neto", mxn(R.ahorroVida - R.total), "ahorro − inversión"], ["Beneficio / costo", f2(R.bc), "por cada peso invertido"]], 3);
       var altoF = Math.max(200, Math.min(320, LIM - h.y - 64 - 36 - 100 - 150));
       sub(h, "Flujo de retorno acumulado", 36 + altoF + 100);
       flujoGraf(h, R.flujo, altoF);
-      texto(h, "Rentabilidad: con estos supuestos, cada peso invertido regresaría " + f2(R.bc) + " pesos en " + SUP.vida + " años y la inversión se recuperaría en " + (R.payback != null ? "unos " + f1(R.payback) + " años" : "más de " + SUP.vida + " años") + ". Son estimaciones; no son ahorros garantizados.", { t: 18, lh: 28, antes: 10 });
+      texto(h, "Rentabilidad: con estos supuestos" + (R.extra ? " y el costo total estimado del proyecto (" + mxn(R.total) + ")" : "") + ", cada peso invertido regresaría " + f2(R.bc) + " pesos en " + SUP.vida + " años y la inversión se recuperaría en " + (R.payback != null ? "unos " + f1(R.payback) + " años" : "más de " + SUP.vida + " años") + (R.extra && R.paybackEq != null ? " (" + f1(R.paybackEq) + " años si solo se cuentan los equipos)" : "") + ". Son estimaciones; no son ahorros garantizados.", { t: 18, lh: 28, antes: 10 });
       if (R.costoKwh != null) texto(h, "Costo de cada kWh solar aprovechado: " + mxn(R.costoKwh) + " (inversión con IVA ÷ " + f0(R.eVida) + " kWh aprovechados en " + SUP.vida + " años), frente a " + f2(R.tarifa) + " MXN/kWh de la tarifa ingresada. Inversión por kWp: " + (R.costoKwp != null ? mxn(R.costoKwp) : "—") + " con IVA" + (R.extra ? "" : ", solo equipos") + ". Cálculos sin financiamiento ni mantenimiento.", { t: 16, color: GR, lh: 26, antes: 14 });
     } else {
       sub(h, "Evaluación económica pendiente");
@@ -6100,7 +6123,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
       "Área por módulo multiplicada por " + f2(SUP.factorArea) + " para pasillos y separaciones.",
       "Baterías: autonomía calculada con el consumo promedio (y, como peor caso, con todos los aparatos encendidos); descarga de " + SUP.dodDef + " % cuando el fabricante no la publica; eficiencia del ciclo de " + f0(SUP.etaBat * 100) + " %.",
       "Ahorro: solo se cuenta la energía generada que el lugar consume cada mes; los excedentes no se valoran. Tarifa constante, sin inflación. Degradación de módulos de " + f1(SUP.degr) + " %/año.",
-      "Inversión: precios de equipos " + (R.preciosCot && R.cot ? "de la cotización SYSCOM " + R.cot.folio : "capturados") + " más IVA del 16 %" + (R.extra ? ", más " + mxn(R.extra) + " sin IVA de instalación y materiales " + (R.extraRef ? "estimados con una referencia de mercado (" + mxn(INST.kwp) + " por kWp instalado en México)." : "capturados por el vendedor.") : "; sin instalación ni materiales.")].forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
+      "Inversión: la cotización de equipos usa precios " + (R.preciosCot && R.cot ? "de la cotización SYSCOM " + R.cot.folio : "capturados") + " más IVA del 16 %" + (R.extra ? ". El costo total del proyecto le suma " + mxn(R.extra) + " sin IVA de instalación y materiales " + (R.extraRef ? "estimados con una referencia de mercado (" + mxn(INST.kwp) + " por kWp instalado en México)" : "capturados por el vendedor") + "; Alba Volt no realiza la instalación, así que ese monto es solo una referencia. La evaluación económica usa el costo total estimado." : "; sin instalación ni materiales.")].forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
     sub(h, "Avisos y limitaciones de esta cotización");
     var lista = R.avisos.length ? R.avisos.map(function (a) { return a.t; }) : ["Sin avisos adicionales con los datos ingresados."];
     lista.forEach(function (t) { texto(h, "•  " + t, { t: 17, lh: 26, antes: 28 }); });
@@ -6175,7 +6198,8 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
         ["Instalación estimada", "se toma el mayor de los dos métodos (sin IVA)", mxn(R.extra)]);
     }
     filas.push(["Ahorro anual", "energía solar aprovechada × tarifa = " + f0(R.aprovAnual) + " kWh × " + f2(R.tarifa) + " MXN/kWh", mxn(R.ahorroAnual)]);
-    if (R.economia) filas.push(["Recuperación", "año en que el flujo acumulado (−inversión + ahorros con degradación) llega a 0", R.payback != null ? f1(R.payback) + " años" : "> " + SUP.vida + " años"]);
+    if (R.extra) filas.push(["Costo total estimado", "equipos con IVA + instalación × 1.16 = " + mxn(R.totalEq) + " + " + mxn(R.extra) + " × 1.16", mxn(R.total)]);
+    if (R.economia) filas.push(["Recuperación", "año en que el flujo acumulado (−" + (R.extra ? "costo total estimado" : "inversión") + " + ahorros con degradación) llega a 0", R.payback != null ? f1(R.payback) + " años" : "> " + SUP.vida + " años"]);
     tabla(h, [{ t: "Concepto", w: 2.2 }, { t: "Fórmula y sustitución", w: 4.4 }, { t: "Resultado", w: 1.8, al: "r" }], filas.map(function (r) { return { v: r }; }), { tl: 15, fila: 36 });
 
     sub(h, "Anexo C. Referencias técnicas");
@@ -6264,7 +6288,7 @@ window.ALBA_ZONAS = {"estados":[{"clave":"AGU","nombre":"Aguascalientes","punto"
   function terminar() {
     var R = ultimo.R;
     gen.hidden = true; fin.hidden = false;
-    $("rp-resumen").textContent = R.n + " módulos (" + fmt(R.kWp, 2) + " kWp) que cubrirían cerca del " + fmt(R.cobertura * 100, 0) + " % del consumo" + (R.economia && R.payback != null ? "; la inversión se recuperaría en unos " + fmt(R.payback, 1) + " años." : ".");
+    $("rp-resumen").textContent = R.n + " módulos (" + fmt(R.kWp, 2) + " kWp) que cubrirían cerca del " + fmt(R.cobertura * 100, 0) + " % del consumo" + (R.economia ? ". Cotización de equipos: " + mxn(R.totalEq) + (R.extra ? "; costo total estimado con instalación: " + mxn(R.total) : "") + (R.payback != null ? "; se recuperaría en unos " + fmt(R.payback, 1) + " años" + (R.extra ? " (estimado)" : "") : "") + "." : ".");
     var altos = R.avisos.filter(function (a) { return a.nivel === "alto"; }).length;
     $("rp-nota").textContent = altos ? "El reporte incluye " + altos + " aviso" + (altos > 1 ? "s" : "") + " importante" + (altos > 1 ? "s" : "") + " para revisar antes de presentarlo al cliente." : "Cotización preliminar con los datos ingresados; revisa la sección de supuestos y los anexos al final del reporte.";
     A.globo($("rp-globo")); nieve.iniciar();
